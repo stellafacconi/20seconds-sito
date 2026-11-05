@@ -457,6 +457,152 @@ body[data-page="stockist"] .player{left:calc((100% - max(320px,28vw)) / 2);width
 }
 .mani__sign{margin-top:32px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 
+/* =============================== BRUTALIST ===============================
+   Flush edges, no decorative air, huge justified type, solid black blocks
+   (as in the original mockup). Overrides the base layout above. */
+:root{--gx:14px}
+.hd__top{height:50px;padding:0 14px}
+.logo{font-size:34px}
+.hd__tools{gap:6px}
+.sq{width:24px;height:24px}.sq svg{width:16px;height:16px}
+.cartbtn{height:24px;padding:0 5px;font-size:12.5px;letter-spacing:0}
+.nav{padding:0 14px}
+.ptitle{position:sticky;top:var(--hh);z-index:20;background:#fff;padding:2px 14px 6px;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.04em}
+body[data-page="events"] .ptitle,body[data-page="event"] .ptitle{background:#c9c9c7}
+.btn{padding:3px 6px;font-size:16px;letter-spacing:-.01em;line-height:1.15}
+.btn--full{padding:10px;font-size:18px}
+
+/* home */
+.hero{grid-template-columns:1fr 2fr}
+.hero__txt{padding:4px 0 0;gap:24px}
+.hero__lines{font-size:clamp(36px,4.55vw,68px);line-height:1.02;letter-spacing:-.03em}
+.hero__about{max-width:none;font-size:clamp(20px,2.3vw,33px);line-height:1.08;letter-spacing:-.02em;color:#fff;text-align:justify;text-align-last:justify}
+.hero__cover{width:min(460px,35vw)}
+.news{gap:0;padding:0}
+.news__meta{order:1;margin:0;padding:0 6px 0 0;font-size:15px;letter-spacing:-.03em;text-transform:none;color:var(--ink)}
+.news__title{order:2;margin:0;max-width:none;min-height:3em;padding-right:8px;font-size:clamp(22px,2.45vw,36px);line-height:1;letter-spacing:-.02em;text-align:justify;text-align-last:justify}
+.news__img{order:3;margin-top:6px;aspect-ratio:480/400;background-color:#000}
+.news__cap{order:4;margin-top:2px;padding-right:8px;font-size:16px;line-height:1.5;color:var(--ink);text-align:justify;text-align-last:justify}
+.strip{gap:24px;padding:28px 20px 40px}
+.strip>*{flex:0 0 clamp(150px,17.5vw,260px)}
+
+/* store */
+.feat{margin:0;height:clamp(420px,41vw,600px)}
+.feat__label{left:14px;top:40px;font-size:26px;line-height:.86;letter-spacing:-.02em}
+.feat__cover{width:27.5%;margin-left:18%}
+.feat__spread{width:62%;margin-left:5.5%}
+.sgrid{gap:30px;padding:30px 0 60px;align-items:start}
+.card__info{margin-top:8px;padding:0 6px;font-size:15px}
+.card__info span:last-child{color:var(--ink)}
+
+/* product */
+.pdp__label{left:14px;top:90px;font-size:26px;line-height:.9;letter-spacing:-.02em}
+.pdp__vis{width:min(400px,58%)}
+.pdp__hint{right:14px;bottom:22px}
+.pdp__spreads{gap:4%;padding:44px 25px 60px}
+.pdp__side{border-left:0}
+.pdp__sidein{padding:70px 10px 20px 20px}
+.pdp__name{font-size:24px;line-height:.95}
+.pdp__head{margin-bottom:26px}
+.pdp__desc{font-size:13.5px;line-height:1.36;font-weight:300;color:var(--ink)}
+.pdp__specs{margin-top:20px;padding-top:0;border-top:0;font-size:13.5px;line-height:1.36;font-weight:300;color:var(--ink)}
+.pdp__feat{margin-top:56px}
+.pdp__feat h4{font-size:15px;font-weight:300;letter-spacing:0}
+.pdp__feat li{font-size:13px;line-height:1.45;text-transform:uppercase}
+.pdp__feat li span:last-child{color:var(--ink);text-transform:lowercase}
+.pdp__links{font-size:13px}
+
+/* events */
+.evwrap{padding:4px 4px 60px}
+.pills{margin:2px 0 6px}
+.evs{gap:4px}
+.ev{padding:4px 4px 8px}
+.evd{gap:0;padding:0;background:#fff}
+.evd__img{aspect-ratio:auto;min-height:calc(100svh - var(--hh) - 80px)}
+.evd__info{padding:20px 14px 60px;max-width:none}
+.evd__title{font-size:clamp(34px,3.6vw,52px);line-height:.95;font-weight:400;letter-spacing:-.035em}
+
+/* sounds */
+.scope{margin-bottom:0}
+.scope span{left:14px}
+.eps{margin:0;border-bottom:1px solid #000}
+.ep{padding:8px 14px;border-top:1px solid #000}
+.ep__n{font-size:30px}.ep__t{font-size:30px;letter-spacing:-.025em}
+.pls{gap:0;padding:0}
+.pl--sc h3{margin:0;padding:6px 14px;border-top:1px solid #000;font-size:24px}
+.pl--sc iframe{background:#000}
+
+/* about */
+.ab{padding:14px 14px 80px}
+.ab__intro{max-width:none;font-size:clamp(30px,5vw,74px);line-height:1;letter-spacing:-.035em;text-align:justify;text-align-last:justify}
+.ab__cols{grid-template-columns:1fr 1fr;gap:40px;margin-top:60px;font-size:20px;font-weight:300;line-height:1.3;color:var(--ink)}
+.ab__contrib{max-width:none;margin-top:60px}
+.ab__contrib h4{font-size:15px;letter-spacing:0;text-transform:none;font-weight:300}
+.ab__contrib p{font-size:clamp(22px,2.6vw,38px);line-height:1.08;letter-spacing:-.02em;text-align:justify}
+.mani{max-width:none}
+.mani li{border-top:1px solid #000;padding:10px 0 26px;font-size:clamp(28px,4vw,58px);line-height:1;letter-spacing:-.035em}
+.mani li span{font-size:.5em;font-weight:800;color:var(--ink);padding:0}
+.team{max-width:none}
+.team li{border-top:1px solid #000;padding:10px 0;font-size:30px;letter-spacing:-.02em}
+.team li:last-child{border-bottom:1px solid #000}
+.team li span:nth-child(2){color:var(--ink)}
+.contact{max-width:none;gap:34px}
+.contact__mail{font-size:clamp(28px,5.5vw,80px);letter-spacing:-.04em;text-decoration:none}
+.contact__mail:hover{background:var(--accent)}
+.info{padding:14px 14px 80px;max-width:900px;font-size:22px;font-weight:300;line-height:1.3;color:var(--ink)}
+
+/* stockist */
+.stk__side{border-left:0}
+.stk__side h2{font-size:56px;padding:22px 8px 30px}
+.stk__side h3{padding:18px 8px 0;font-size:13px}
+.shop{padding:22px 8px 24px;border-top:0}
+.shop b{font-size:19px;font-weight:700}
+.shop span{font-size:18px;color:inherit;line-height:1.22}
+.shop__url{font-size:15px;padding:4px 12px}
+
+/* footer */
+.ft{padding:60px 14px 120px;border-top:1px solid #000;font-size:16px;font-weight:300}
+.ft__grid ul{line-height:1.3}
+.ft__grid ul a{color:var(--ink)}
+.ft__grid ul a:hover{background:#000;color:#fff}
+.ft__bottom{margin-top:60px;font-size:13px}
+
+@media (max-width:1100px){.sgrid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){
+  .hd__top{height:46px;padding:0 12px}
+  .logo{font-size:28px}
+  .ptitle{font-size:34px;padding:2px 12px 4px}
+  .hero{grid-template-columns:1fr;height:auto}
+  .hero__txt{padding:4px 0 0;gap:36px}
+  .hero__lines{font-size:11vw}
+  .hero__about{font-size:6vw}
+  .hero__vis{height:78svh}
+  .hero__cover{width:min(64vw,380px)}
+  .news{grid-template-columns:1fr;gap:28px}
+  .news__item{padding:0}
+  .news__title{min-height:0;font-size:8vw}
+  .strip{gap:16px;padding:20px 12px 30px}
+  .strip>*{flex-basis:140px}
+  .feat{height:auto;padding:90px 0 30px}
+  .feat__label{top:20px;left:12px;font-size:20px}
+  .feat__cover{width:56%;margin:0 auto}
+  .feat__spread{width:100%;margin:0;padding:0 12px}
+  .sgrid{grid-template-columns:1fr 1fr;gap:16px;padding:16px 0 40px}
+  .pdp__label{top:20px;left:12px;font-size:20px}
+  .pdp__vis{width:72%}
+  .pdp__spreads{grid-template-columns:1fr;gap:24px;padding:30px 12px}
+  .pdp__sidein{padding:30px 12px 20px}
+  .evs{grid-template-columns:1fr 1fr}
+  .evd{grid-template-columns:1fr}
+  .evd__img{min-height:60vw}
+  .ep{padding:8px 12px}.ep__n{font-size:20px}.ep__t{font-size:22px}
+  .ab__cols{grid-template-columns:1fr;gap:16px;font-size:18px}
+  .team li{font-size:22px}
+  .stk__side h2{font-size:40px}
+  .ft{padding:40px 12px 100px}
+}
+@media (max-width:560px){.evs{grid-template-columns:1fr}}
+
 /* ----------------------------- REVIEW COMMENTS ----------------------------
    Deliberately NOT in the site's visual language: it is a review tool floating
    on top of the page (system font, rounded, blue accent, soft shadows). */
@@ -543,3 +689,37 @@ body.cm-mode .cm-chip kbd{background:rgba(255,255,255,.15);border-color:rgba(255
 body[data-page="events"] #app,body[data-page="event"] #app{background:#c9c9c7}
 .pls.pls--one,.pls:has(.pl--sc):has(> :only-child){grid-template-columns:1fr}
 .pl--big iframe{height:620px}
+
+/* ------------------------ SEARCH (window, as in the mockup) ------------------------ */
+.search{inset:auto;top:calc(var(--hh) + 8px);right:14px;left:auto;bottom:auto;width:min(1240px,calc(100% - 28px));max-height:calc(100svh - var(--hh) - 24px);border:1.5px solid #000;box-shadow:0 30px 80px -30px rgba(0,0,0,.45);z-index:100}
+.search__top{padding:0 0 0 4px;border-bottom:0;height:44px}
+.search__top input{font-size:44px;font-weight:300;letter-spacing:-.03em;height:44px;line-height:44px;color:#000}
+.search__top input::placeholder{color:#9b9b9b}
+.search__x{width:44px;height:44px;font-size:30px;color:#000}
+.search__bar{grid-template-columns:30% 1fr;padding:0;height:28px;line-height:29px;font-size:22px;letter-spacing:-.01em}
+.search__bar span{text-align:right;padding-right:2px}
+.search__body{grid-template-columns:30% 1fr;height:auto;min-height:320px;flex:none}
+.search__sug{padding:20px 0;background:#000;color:#fff;text-align:left}
+.search__sug li{list-style:none}
+.search__sug{max-height:min(620px,calc(100svh - var(--hh) - 110px));overflow:auto}
+.search__sug a{display:block;font-size:clamp(22px,2.6vw,36px);font-weight:300;line-height:1.12;letter-spacing:-.02em;padding:6px 4px}
+.search__sug a:hover,.search__sug a:focus-visible{background:#fff;color:#000;outline:0}
+.search__sug li.muted{padding:0 6px;font-size:20px;color:#9b9b9b}
+.search__res{grid-template-columns:repeat(2,1fr);gap:40px 60px;padding:28px 0 40px 40px;max-height:min(620px,calc(100svh - var(--hh) - 110px));overflow:auto}
+.sr{display:flex;flex-direction:column;gap:20px}
+.sr>b{text-align:right;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.sr .cover,.sr .vis{width:80%}
+@media (max-width:900px){
+  .search{right:8px;width:calc(100% - 16px)}
+  .search__top input{font-size:30px}
+  .search__bar{grid-template-columns:1fr;font-size:16px}
+  .search__body{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:0}
+  .search__res{max-height:calc(100svh - var(--hh) - 150px)}
+  .search__sug{display:flex;overflow-x:auto;gap:8px;padding:8px 0;white-space:nowrap}
+  .search__sug a{font-size:20px}
+  .search__res{grid-template-columns:1fr 1fr;gap:24px 16px;padding:16px 12px}
+  .sr>b{font-size:14px}
+  .sr .cover,.sr .vis{width:100%}
+}
+
+#search.open ~ .cm-chip,#search.open ~ .cm-panel{display:none}

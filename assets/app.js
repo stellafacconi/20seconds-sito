@@ -585,12 +585,17 @@
           .filter(x => x.k.toLowerCase().includes(q))
       ];
     }
-    $('#sug').innerHTML = sugs.length ? sugs.slice(0, 20).map(s => s.href ? `<li><a href="${s.href}">${esc(s.label)}</a></li>` : `<li><a href="#" data-fill="${esc(s.label)}">${esc(s.label)}</a></li>`).join('') : `<li class="muted">${t('noresults')}</li>`;
+    const q8 = l => `“${esc(l)}”`;
+    $('#sug').innerHTML = sugs.length ? sugs.slice(0, 12).map(s => s.href ? `<li><a href="${s.href}">${q8(s.label)}</a></li>` : `<li><a href="#" data-fill="${esc(s.label)}">${q8(s.label)}</a></li>`).join('') : `<li class="muted">${t('noresults')}</li>`;
     $('#res').innerHTML = prods.length ? prods.map(p => `<a class="sr" href="#/product/${p.id}"><b>${esc(pFull(p))}</b>${visual(p)}</a>`).join('') : `<p class="muted" style="font-size:20px">${t('noresults')}</p>`;
   }
-  function openSearch() { const s = $('#search'); s.classList.add('open'); document.body.classList.add('lock'); $('#q').value = ''; doSearch(''); setTimeout(() => $('#q').focus(), 20); }
+  function openSearch() { const s = $('#search'); s.classList.add('open'); $('#q').value = ''; doSearch(''); setTimeout(() => $('#q').focus(), 20); }
   function closeSearch() { $('#search').classList.remove('open'); if (!$('#cart').classList.contains('open')) document.body.classList.remove('lock'); }
   $('#q').addEventListener('input', e => doSearch(e.target.value));
+  document.addEventListener('mousedown', e => {
+    const box = $('#search');
+    if (box.classList.contains('open') && !box.contains(e.target) && !e.target.closest('#btnSearch') && !e.target.closest('.cm-ui')) closeSearch();
+  });
   $('#search').addEventListener('click', e => {
     const f = e.target.closest('[data-fill]');
     if (f) { e.preventDefault(); $('#q').value = f.dataset.fill; doSearch(f.dataset.fill); $('#q').focus(); return; }
