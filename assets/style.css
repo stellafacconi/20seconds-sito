@@ -478,11 +478,12 @@ body[data-page="events"] .ptitle,body[data-page="event"] .ptitle{background:#c9c
 .hero__lines{font-size:clamp(36px,4.55vw,68px);line-height:1.02;letter-spacing:-.03em}
 .hero__about{max-width:none;font-size:clamp(20px,2.3vw,33px);line-height:1.08;letter-spacing:-.02em;color:#fff;text-align:justify;text-align-last:justify}
 .hero__cover{width:min(460px,35vw)}
-.news{gap:0;padding:0}
+.news{gap:0;padding:0;align-items:start}
+.news__item{gap:0}
 .news__meta{order:1;margin:0;padding:0 6px 0 0;font-size:15px;letter-spacing:-.03em;text-transform:none;color:var(--ink)}
-.news__title{order:2;margin:0;max-width:none;min-height:3em;padding-right:8px;font-size:clamp(22px,2.45vw,36px);line-height:1;letter-spacing:-.02em;text-align:justify;text-align-last:justify}
-.news__img{order:3;margin-top:6px;aspect-ratio:480/400;background-color:#000}
-.news__cap{order:4;margin-top:2px;padding-right:8px;font-size:16px;line-height:1.5;color:var(--ink);text-align:justify;text-align-last:justify}
+.news__title{order:2;margin:0;max-width:none;min-height:0;padding:0;font-size:clamp(24px,2.7vw,46px);line-height:.94;letter-spacing:-.025em;text-align:justify;text-align-last:justify;hyphens:none}
+.news__img{order:3;margin-top:0;aspect-ratio:480/400;background-color:#000}
+.news__cap{order:4;margin-top:0;padding-right:0;line-height:1.35;font-size:16px;color:var(--ink);text-align:justify;text-align-last:justify}
 .strip{gap:24px;padding:28px 20px 40px}
 .strip>*{flex:0 0 clamp(150px,17.5vw,260px)}
 
