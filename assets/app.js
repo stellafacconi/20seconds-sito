@@ -18,7 +18,7 @@
   const I18N = {
     en: {
       store: 'store', events: 'events', sounds: 'sounds', about: 'about', stockist: 'stockist',
-      all: 'all', magazines: 'magazines', posters: 'posters', 't-shirts': 't-shirts', caps: 'caps', others: 'others',
+      all: 'all', magazines: 'magazines', vinyl: 'vinyl', uk: 'uk', posters: 'posters', 't-shirts': 't-shirts', caps: 'caps', others: 'others',
       berlin: 'berlin', milan: 'milan', toronto: 'toronto', podcast: 'podcast', playlist: 'playlist',
       aboutSub: 'about', manifesto: 'manifesto', team: 'team', contact: 'contact',
       germany: 'germany', italy: 'italy', france: 'france', spain: 'spain', greece: 'greece', canada: 'canada',
@@ -33,7 +33,7 @@
     },
     it: {
       store: 'negozio', events: 'eventi', sounds: 'suoni', about: 'info', stockist: 'rivenditori',
-      all: 'tutto', magazines: 'riviste', posters: 'poster', 't-shirts': 't-shirt', caps: 'cappelli', others: 'altro',
+      all: 'tutto', magazines: 'riviste', vinyl: 'vinili', uk: 'regno unito', posters: 'poster', 't-shirts': 't-shirt', caps: 'cappelli', others: 'altro',
       berlin: 'berlino', milan: 'milano', toronto: 'toronto', podcast: 'podcast', playlist: 'playlist',
       aboutSub: 'chi siamo', manifesto: 'manifesto', team: 'team', contact: 'contatti',
       germany: 'germania', italy: 'italia', france: 'francia', spain: 'spagna', greece: 'grecia', canada: 'canada',
@@ -48,7 +48,7 @@
     },
     de: {
       store: 'shop', events: 'events', sounds: 'sounds', about: 'über', stockist: 'händler',
-      all: 'alle', magazines: 'magazine', posters: 'poster', 't-shirts': 't-shirts', caps: 'caps', others: 'andere',
+      all: 'alle', magazines: 'magazine', vinyl: 'vinyl', uk: 'uk', posters: 'poster', 't-shirts': 't-shirts', caps: 'caps', others: 'andere',
       berlin: 'berlin', milan: 'mailand', toronto: 'toronto', podcast: 'podcast', playlist: 'playlist',
       aboutSub: 'über uns', manifesto: 'manifest', team: 'team', contact: 'kontakt',
       germany: 'deutschland', italy: 'italien', france: 'frankreich', spain: 'spanien', greece: 'griechenland', canada: 'kanada',
@@ -66,7 +66,7 @@
   const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
 
   const NAV = [
-    { key: 'store', href: '#/store', items: ['all', 'magazines', 'posters', 't-shirts', 'caps', 'others'] },
+    { key: 'store', href: '#/store', items: ['all', 'magazines', 'vinyl'] },
     { key: 'events', href: '#/events', items: ['all', 'berlin', 'milan', 'toronto', 'others'] },
     { key: 'sounds', href: '#/sounds', items: ['podcast', 'playlist'] },
     { key: 'about', href: '#/about', items: ['about', 'manifesto', 'team', 'contact'] },
@@ -125,6 +125,7 @@
     if (isMag(p)) return coverHTML(p, { link });
     let inner;
     if (p.image) inner = `<img src="${esc(p.image)}" alt="" loading="lazy">`;
+    else if (p.type === 'vinyl') inner = `<div class="rec"><div class="rec__disc"><i></i></div><div class="rec__sleeve" style="background-image:url(${A.url(p.art, 480, 480)})"><span class="rec__lbl">${esc(p.label || '')}</span><span class="rec__t">${esc(p.sub ? p.sub.split(' — ')[0] : '')}<br><b>${esc(p.name)}</b></span></div></div>`;
     else if (p.type === 'posters') inner = `<div class="poster" style="background-image:url(${A.url(p.art, 360, 540)})"><span class="poster__logo">20<b>S</b></span><span class="poster__t">${esc(p.posterText || p.name)}</span></div>`;
     else inner = `<div class="thing">${thingSVG(p)}</div>`;
     return link ? `<a class="vis" href="#/product/${p.id}" aria-label="${esc(p.name)}">${inner}</a>` : `<div class="vis">${inner}</div>`;
@@ -298,7 +299,7 @@
           <p class="evd__where">${esc(e.venue || '')}<br>${esc(e.address || '')}</p>
           <p class="evd__desc">${esc(e.desc || '')}</p>
           <p class="ev__tags">${esc((e.tags || []).join(', '))}</p>
-          <div class="evd__btns">${e.date >= today() ? `<a class="btn" href="${mail}">${t('rsvp')}</a><a class="btn btn--ghost" href="${ics(e)}" download="${e.id}.ics">${t('addcal')}</a>` : ''}<a class="btn btn--ghost" href="#/events/${e.city}">← ${t(e.city)}</a></div>
+          <div class="evd__btns">${e.date >= today() ? `<a class="btn" href="${mail}">${t('rsvp')}</a><a class="btn btn--ghost" href="${ics(e)}" download="${e.id}.ics">${t('addcal')}</a>` : ''}${e.url ? `<a class="btn btn--ghost" href="${esc(e.url)}" target="_blank" rel="noopener">20secondsmag.com ↗</a>` : ''}<a class="btn btn--ghost" href="#/events/${e.city}">← ${t(e.city)}</a></div>
         </div>
       </section>`;
     return { html, title: e.title };
@@ -307,6 +308,13 @@
   const playIcon = '<svg viewBox="0 0 24 24"><path d="M4 2l18 10L4 22z"/></svg>';
   const scopeBand = () => S.scopeVideo ? `<div class="scope"><video src="${esc(S.scopeVideo)}" autoplay muted loop playsinline preload="auto"></video><span>${esc(S.radioInfo || '')}</span></div>` : '';
   function soundsPage(sub) {
+    const sc = u => `https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false`;
+    if (sub === 'podcast' && S.podcast && S.podcast.soundcloud) {
+      const pc = S.podcast;
+      return { title: t('podcast'), html: ptitle(t('sounds'), t('podcast')) + scopeBand() + `<section class="pls pls--one"><article class="pl pl--sc pl--big">
+          <h3><span>${esc(pc.title)}</span><a href="${esc(pc.soundcloud)}" target="_blank" rel="noopener">SoundCloud ↗</a></h3>
+          <iframe title="${esc(pc.title)}" allow="autoplay" src="${sc(pc.soundcloud)}"></iframe></article></section>` };
+    }
     if (sub === 'podcast') {
       const html = ptitle(t('sounds'), t('podcast')) + scopeBand() + `<ul class="eps">${S.episodes.map(e => `
         <li class="ep" data-play="${e.id}" tabindex="0" role="button" aria-label="Play ${esc(e.title)}">
@@ -318,11 +326,15 @@
       return { html, title: t('podcast') };
     }
     if (sub === 'playlist') {
-      const html = ptitle(t('sounds'), t('playlist')) + scopeBand() + `<section class="pls">${S.playlists.map(p => `
+      const html = ptitle(t('sounds'), t('playlist')) + scopeBand() + `<section class="pls">${S.playlists.map(p => p.soundcloud ? `
+        <article class="pl pl--sc">
+          <h3><span>${esc(p.title)}</span><a href="${esc(p.soundcloud)}" target="_blank" rel="noopener">SoundCloud ↗</a></h3>
+          <iframe title="${esc(p.title)}" allow="autoplay" src="${sc(p.soundcloud)}"></iframe>
+        </article>` : `
         <article class="pl" data-pl="${p.id}">
           <div class="pl__img grain" data-play="${p.id}" style="background-image:url(${imgOf(p)})" role="button" tabindex="0" aria-label="Play ${esc(p.title)}"><span class="sq">${playIcon}</span></div>
           <h3><span>${esc(p.title)}</span><span>${esc(p.date || '')}</span></h3>
-          <ol>${p.tracks.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+          <ol>${(p.tracks || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
         </article>`).join('')}</section>`;
       return { html, title: t('playlist') };
     }
@@ -331,19 +343,20 @@
 
   function aboutPage(sub) {
     const ab = S.about;
-    if (sub === 'about') return { title: t('aboutSub'), html: `<h1 class="ptitle"><b>${esc(t('aboutSub'))}</b></h1><section class="ab"><p class="ab__intro">${esc(ab.intro)}</p><div class="ab__cols">${ab.paragraphs.map(x => `<p>${esc(x)}</p>`).join('')}</div></section>` };
+    if (sub === 'about') return { title: t('aboutSub'), html: `<h1 class="ptitle"><b>${esc(t('aboutSub'))}</b></h1><section class="ab"><p class="ab__intro">${esc(ab.intro)}</p><div class="ab__cols">${ab.paragraphs.map(x => `<p>${esc(x)}</p>`).join('')}</div>${ab.contributors ? `<div class="ab__contrib"><h4>Contributors include</h4><p>${ab.contributors.map(esc).join(' · ')}</p></div>` : ''}</section>` };
     if (sub === 'manifesto') return { title: t('manifesto'), html: ptitle(t('about'), t('manifesto')) + `<section class="ab"><ol class="mani">${ab.manifesto.map((x, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${esc(x)}</li>`).join('')}</ol>${ab.manifestoSign ? `<p class="mani__sign">— ${esc(ab.manifestoSign)}</p>` : ''}</section>` };
     if (sub === 'team') return { title: t('team'), html: ptitle(t('about'), t('team')) + `<section class="ab"><ul class="team">${ab.team.map(m => `<li><span>${esc(m.name)}</span><span>${esc(m.role)}</span><span>${m.email ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : ''}</span></li>`).join('')}</ul></section>` };
     if (sub === 'contact') return {
       title: t('contact'),
       html: ptitle(t('about'), t('contact')) + `<section class="ab contact">
         <a class="contact__mail" href="mailto:${esc(S.config.email)}">${esc(S.config.email)}</a>
-        <div class="contact__links"><a class="btn" href="${esc(S.config.instagram)}" target="_blank" rel="noopener">INSTAGRAM</a><a class="btn" href="${esc(S.config.substack)}" target="_blank" rel="noopener">SUBSTACK</a></div>
-        <div><p style="font-size:15px;color:var(--grey);margin-bottom:8px">${t('newsletter')}</p>${newsletterForm()}</div>
+        <div class="contact__links">${socials().map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>
+        ${S.config.subscribe ? `<div><p class="contact__lbl">${t('newsletter')}</p><a class="btn btn--ghost" href="${esc(S.config.subscribe)}" target="_blank" rel="noopener">${t('subscribe')} ↗</a></div>` : ''}
       </section>`
     };
     return notFound();
   }
+  const socials = () => [['INSTAGRAM', S.config.instagram], ['SOUNDCLOUD', S.config.soundcloud], ['FACEBOOK', S.config.facebook]].filter(x => x[1]);
   const newsletterForm = () => `<form class="nl" data-nl><input type="email" required placeholder="${t('youremail')}" aria-label="${t('youremail')}"><button>${t('subscribe')}</button></form>`;
 
   function infoPage(key) {
@@ -365,7 +378,7 @@
       }).join('');
     }).join('');
     const html = `<section class="stk"><div class="stk__map" id="map"></div><aside class="stk__side"><h2>${esc(country === 'all' ? t('stockist') : t(country))}</h2>${list}</aside></section>`;
-    return { html, title: t('stockist'), after: () => initMap(shops) };
+    return { html, title: t('stockist'), after: () => initMap(shops, country) };
   }
 
   function notFound() {
@@ -382,7 +395,7 @@
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
   }
-  function initMap(shops) {
+  function initMap(shops, country) {
     const el = $('#map'), side = $('.stk__side');
     const setActive = (i, fly) => {
       $$('.shop', side).forEach(x => x.classList.toggle('active', +x.dataset.i === i));
@@ -410,7 +423,8 @@
         });
       });
       const pts = shops.filter(s => s.lat != null).map(s => [s.lat, s.lng]);
-      if (pts.length === 1) map.setView(pts[0], 13);
+      if (country === 'all') map.setView([49.5, 9], 4);
+      else if (pts.length === 1) map.setView(pts[0], 13);
       else if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 6 });
       else map.setView([50, 10], 4);
     }).catch(() => { el.innerHTML = '<div class="fallback">Map unavailable offline.</div>'; });
@@ -479,7 +493,7 @@
       <div class="ft__brand"><a class="logo" href="#/">20<b>S</b></a><p>magazine for<br>experimental music and art</p></div>
       ${NAV.map(n => `<ul><li><a class="ft__h" href="${n.href}">${t(n.key)}</a></li>${n.items.filter(k => k !== 'all').map(k => `<li><a href="${subHref(n, k)}">${subLabel(n, k)}</a></li>`).join('')}</ul>`).join('')}
     </div>
-    <div class="ft__bottom"><a href="#/info/shipping">${t('shipping')}</a><a href="#/info/credits">${t('credits')}</a><a href="mailto:${esc(S.config.email)}">${esc(S.config.email)}</a><a href="${esc(S.config.instagram)}" target="_blank" rel="noopener">Instagram</a><span>© ${new Date().getFullYear()} 20 Seconds</span></div>`;
+    <div class="ft__bottom"><a href="#/info/shipping">${t('shipping')}</a><a href="#/info/credits">${t('credits')}</a><a href="mailto:${esc(S.config.email)}">${esc(S.config.email)}</a>${socials().map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l.charAt(0) + l.slice(1).toLowerCase()}</a>`).join('')}${S.config.subscribe ? `<a href="${esc(S.config.subscribe)}" target="_blank" rel="noopener">${t('subscribe').charAt(0) + t('subscribe').slice(1).toLowerCase()}</a>` : ''}<span>© ${new Date().getFullYear()} 20 Seconds</span></div>`;
   }
   function renderChrome() {
     document.documentElement.lang = lang;
