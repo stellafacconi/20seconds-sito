@@ -1,0 +1,55 @@
+/* Più aria (il magazine è arioso) e testi tutti neri */
+:root{--g:32px;--mute:var(--ink)}
+.cap{letter-spacing:.08em}
+
+/* sezioni e titoli */
+.mod{padding:0 var(--g) 180px}
+.mod__head{padding:18px 0 56px}
+.pagehead{padding:calc(var(--nav) + 120px) var(--g) 80px}
+.covers{gap:80px 40px}
+.cov__t{margin-top:18px}
+
+/* store */
+.tabs{padding:0 var(--g) 32px;gap:32px}
+.card{padding:48px 40px 32px}
+.card__t{margin-top:24px}
+.split__big{padding:10vh 8vw}
+
+/* prodotto */
+.pdp__info{padding:48px 56px 100px;gap:32px}
+.pdp__info h1{margin-top:8px}
+.txt p{margin-bottom:14px}
+.meta{padding-top:20px;gap:40px}
+details{padding:18px 0}
+details>div{margin-top:16px}
+
+/* home */
+.hero__in{bottom:48px}
+
+/* radio: più ordinata */
+.radio .mute{color:#fff}
+.rcard.on .mute{color:#000}
+.rlist{gap:1px}
+.rcard{padding:28px 28px 32px}
+.rcard__m{margin:12px 0 24px}
+.pols{gap:16px}
+.rdetail{padding:40px 48px 140px}
+.rdetail .pols{margin:32px 0 40px}
+.rlinks{margin:28px 0 40px}
+.tlist{list-style:none;counter-reset:none;text-transform:none;margin-top:8px}
+.tlist .tr{display:grid;grid-template-columns:52px 1fr;column-gap:8px;padding:14px 0;border-top:1px solid #333;font-size:17px;line-height:1.3}
+.tlist .tr b{font-weight:700;text-transform:uppercase;letter-spacing:0}
+.tlist .tr .t-work{grid-column:2}
+.tlist .tr sup{grid-column:2;vertical-align:baseline;font-size:11px;margin:4px 0 0;display:block}
+.tlist .tr__n{grid-row:1 / span 3;padding-top:3px}
+.radio a .tlist .tr{border-color:#333}
+
+/* eventi, about */
+.erow{padding:24px 0}
+.ab-cols{padding:140px var(--g)}
+.letter{padding:160px var(--g)}
+.flag{padding:80px var(--g) 180px}
+footer{padding:100px var(--g) 32px}
+.covers{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cov__t{white-space:nowrap}
+.cov__w{font-size:19px;margin-top:2px}

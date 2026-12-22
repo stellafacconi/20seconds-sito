@@ -66,7 +66,7 @@ window.SITE = {
       specs: ['156 pages', 'Perfect bound, softcover', 'English'],
       featuring: [["DANIEL FALB", ''], ["ERIC MALTZ", ''], ["GARTH ERASMUS", ''], ["ILONA WITKOWSKA", ''], ["REWINDING BOALÂNDIA", ''], ["NOUR OUAYDA", ''], ["ROSANNA MARIE PONDORF", ''], ["SOKOŁOWSKO", ''], ["STEFANOS LEVIDIS", ''], ["THANDIWE MSEBENZI", ''], ["ZAKIRAH RABANEY", '']]
  },
-    { id: 'issue-7', image: 'assets/img/covers/issue-7.jpg', type: 'magazines', issue: 7, year: 2024, price: 22,
+    { id: 'issue-7', image: 'assets/img/covers/issue-7.jpg', video: 'assets/video/issue-7.mp4', type: 'magazines', issue: 7, year: 2024, price: 22,
       title: 'The Medium', lead: '20 Seconds Issue 7: The Medium',
       desc: ['brings together politically driven artists who use the methods of their own medium to build new narratives and worlds — not to heal trauma, but to give it context while the violence of the present is ignored.'],
       specs: ['240 pages', 'Perfect bound, softcover', 'English'],
