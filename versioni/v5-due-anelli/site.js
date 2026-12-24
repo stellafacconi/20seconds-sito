@@ -1,0 +1,685 @@
+(() => {
+const S = window.SITE, R = [...window.RADIO].sort((a, b) => b.n - a.n);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// testi: niente trattini lunghi, apici tipografici
+const smart = s => /^(https?:|mailto:|assets\/|#)/.test(s) ? s : s.replace(/\s*—\s*/g, ', ').replace(/(^|[\s(\[])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[])'/g, '$1‘').replace(/'/g, '’');
+const esc = s => smart(String(s ?? '')).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// ruoli dei font: Acumin titoli, serif nomi/date/opere, mono sottile testi lunghi
+const nm = s => `<span class="t-name">${esc(s)}</span>`;
+const wk = s => `<i class="t-work">${esc(s)}</i>`;
+const dt = s => `<span class="t-date">${esc(s)}</span>`;
+const short = t => { const m = String(t).match(/^(.*?[.!?])\s+(.*?[.!?])(\s|$)/); return m && m[0].length < String(t).length ? m[1] + ' ' + m[2] : t; };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ldate = d => { const [y, m, g] = d.split('-'); return `${+g} ${MON[m - 1]} ${y}`; };
+const money = n => n == null ? 'Coming soon' : '€' + n;
+const app = $('#app');
+
+/* ---------- dati ---------- */
+// Merch (foto di Virginia, testi provvisori)
+S.products.push(
+  { id: 'tee-ambient', type: 'merch', code: 'M01', title: 'Ambient Track T-shirt', price: null, image: 'assets/img/merch/tee-ambient.webp',
+    desc: ['Black heavyweight cotton tee. Front print: “A lot of record labels don’t want to hear that this is going to be an ambient track.”'], specs: ['100% cotton', 'Screen printed', 'Sizes S–XL'] },
+  { id: 'tee-spiral', type: 'merch', code: 'M02', title: 'Tracklist Spiral T-shirt', price: null, image: 'assets/img/merch/tee-spiral.webp',
+    desc: ['Black heavyweight cotton tee. Back print: the full tracklist of 20 Seconds Radio, set in a spiral like the grooves of a record.'], specs: ['100% cotton', 'Screen printed', 'Sizes S–XL'] },
+  { id: 'cap-print-only', type: 'merch', code: 'M03', title: 'Print-Only Cap', price: null, image: 'assets/img/merch/cap-print-only.png',
+    desc: ['Black six-panel cap with embroidered PRINT-ONLY on the front.'], specs: ['Cotton twill', 'Adjustable strap', 'One size'] }
+);
+const P = id => S.products.find(p => p.id === id);
+const title = p => p.title || p.name;
+const pimg = p => p.image || p.img || (p.gallery || [])[0] || '';
+const code = p => p.type === 'magazines' ? String(p.issue).padStart(3, '0') : (p.label || p.code || '');
+// dai PDF: indice (featuring con tipo di contributo) e apertura dell'editoriale per i numeri senza descrizione
+const PDFDATA = { feat: {"2": [["LEA BERTUCCI", "interview"], ["RHINOÇÉROS BAR", "spotlight"], ["THERESA SCHUBERT", "interview"], ["JERUSALEM IN MY HEART", "interview"], ["ZHIJIE CHANG", "photo essay"], ["RASHA HILWI", "interview"], ["RAUSCHABSTAND", "text"], ["DANIEL HIGGS", "poetry"], ["MORPHINE RECORDS", "feature"], ["VINCENT MOON", "interview"]], "3": [["KHYAM ALLAMI", "interview"], ["MANJA RISTIĆ", "essay"], ["SASHA WALTZ & GUESTS", "interview"], ["AUTHORED LANDSCAPES", "essay"], ["TEMPS ZERO", "photo essay"], ["ABDULLAH MINIAWY", "poetry"], ["CEDRIK FERMONT", "essay"], ["ALDO TAMBELLINI", ""], ["ATELIER IMPOPULAIRE", "spotlight"], ["ALMA ĐELIĆ", "poetry"]], "4": [["PEDRO MAIA", "interview"], ["DAMIAN LENTINI", "essay"], ["DIANE DRUBAY", "interview"], ["SIDONIE RONFARD", "photo essay"], ["SASHA MARIANNA SALZMANN", "interview"], ["LORENA FLORIO", "photo essay"], ["ALIFIYAH IMANI", "essay"], ["ROBERTO CHIESI", "interview"], ["ANDREW SMITH", "poetry"], ["UNLIMITED SUPPLIES", "spotlight"]], "5": [["KYOKA", "interview"], ["MITCHELL AKIYAMA", "essay"], ["ANTON VIDOKLE", "interview"], ["MAGDALENA WISNIOWSKA AND PAUL VALENTIN", "essay"], ["NADINE MILZNER", "photo essay"], ["HUBERT KRETSCHMER", "interview"], ["SOPHIE THUN", "photo essay"], ["SILVAIN LAWRENCE", "poetry"], ["FRAMES OF KOSOVO", "feature"], ["KAHIL EL'ZABAR AND ISAIAH COLLIER", "interview"]], "7": [["JULIA SCHIMAUTZ", "interview"], ["MASHARU", "interview"], ["ANDREA BOLOGNINO", "gallery"], ["SUNN O)))", "interview"], ["MAZEN KERBAJ", "spotlight"], ["GHAYATH ALMADHOUN", "poetry"], ["ASIA BAZDYRIEVA", "essay"], ["RICHARD MOSSE", "spotlight"], ["LARA FLUXÀ", "interview"], ["NAKAJIMA HIROYUKI", "gallery"], ["MOTUS", "interview"], ["RAED YASSIN", "film stills"]], "8": [["ROSANNA MARIE PONDORF", "spotlight"], ["STEFANOS LEVIDIS", "interview"], ["REWINDING BOALÂNDIA", "essay"], ["THANDIWE MSEBENZI/ZAKIRAH RABANEY", "photo essay"], ["DANIEL FALB", "poetry"], ["GARTH ERASMUS", "interview"], ["SOKOŁOWSKO", "feature"], ["ILONA WITKOWSKA", "poetry"], ["ONE SEA, 10 SEAS", "film stills"], ["MIDNIGHT FRAGMENTS", "sound"]]},
+  desc: {"2": "I am doubtful of a ubiquitously technological view of the future. Like a hollow optimism, it appears lustrous and weightless. In its essence, though, it’s falsified. We live in a world where we can volunteer to eat (and share) meat grown from cells of our own flesh, like German artist Theresa Schubert, but humans will always be hungry. As a species, we don’t need a computer to tell us that, either. Art, music and society continue to race forward, build more towers and connect more people.", "3": "What is it about the act of binding, literally, by means of weaving, stitching, wrapping, compressing, heating or cooling that symbolizes so effectively the fusion of many ideas into the appearance of one? They are acts, or signs, of transformation, of (almost chemical) reactions that cannot be reversed. It’s a matter of fundamental context and how, like tree roots growing around a discarded brick in a quarry, characteristics of relationships grow and shape themselves around and in relation to one another.", "4": "Narratives, like monuments, are not impervious (to the wear of time). Stories, like statues, reinvent themselves with the death of each generation. New eyes interpret old words and young hands scrape against soft stones; meanings shapeshift and sway the foundations of their ideologies, opening cracks into which critical context slips quietly, necessitating bridges for the splicing of disparate details.", "5": "Contemporaneity is a process of conscious excavation. Often, out of frustration with an unchallenged reality, we seek to create a new understanding of our sense of modernity. How, though, is this concept of the now sculpted out of the rubble that furnishes the landscapes in which we excavate these ideas? This archaeological process locates its foundation in the movements and artists that came before us. Instead of disregarding them, we encourage ourselves to engage their ghostly presence."} };
+S.products.forEach(p => { if (p.type !== 'magazines') return; const k = String(p.issue);
+  if (PDFDATA.feat[k]) p.featuring = PDFDATA.feat[k];
+  if (PDFDATA.desc[k] && !(p.desc || []).length) p.desc = [PDFDATA.desc[k]]; });
+{ const i9 = S.products.find(p => p.id === 'issue-9'); if (i9) {
+  i9.desc = ['20 Seconds Issue 9: The Archive details the stories of individual archives all over the world. It is in the archive that we fight to reclaim histories and to act as allies to those who no longer have the means to do so, often as a result of colonial violence.',
+    '20 Seconds Issue 9 is a reminder that archives are contentious places, worthy of our attention and action. They are reflections of a very basic concept: To forget is a privilege, and a grave error.'];
+  i9.specs = ['165x235 mm', '204 pages', 'Softcover', 'Printed by KOPA', 'English'];
+  i9.featuring = [['Gaung', 'interview'], ['Pwani Tapes', 'interview'], ['Journey into the Blue Dimension', 'essay'], ['Marcela Paniak', 'interview'], ['Wandering Translators', 'poetry'],
+    ['Dónal Foreman', 'interview'], ['Giorno Poetry Systems', 'archive'], ['Archivio dei Movimenti di Via Avesella', 'archive'], ['A Fidai Film', 'film stills']]; } }
+// cover e retro dai PDF (dal 2 al 9; il PDF del numero 1 non ha la copertina stampata)
+S.products.forEach(p => { if (p.type !== 'magazines') return;
+  if (p.issue >= 2 && p.issue <= 9) { p.image = `assets/img/cb/issue-${p.issue}-front.jpg`; p.back = `assets/img/cb/issue-${p.issue}-back.jpg`; }
+  else if (p.issue === 1) p.image = 'assets/img/covers-cut/issue-1.png'; });
+const issues = S.products.filter(p => p.type === 'magazines').sort((a, b) => b.issue - a.issue);
+const latest = issues.find(p => pimg(p)) || issues[0];
+const events = S.events.filter(e => e.id !== 'issue-10-launch').sort((a, b) => b.date.localeCompare(a.date));
+const fdate = d => { const [y, m, g] = d.split('-'); return `${m} ${g} ${y}`; };
+const today = '2026-12-22';
+
+const cover = p => pimg(p) ? `<img src="${esc(pimg(p))}" alt="${esc(title(p))}" loading="lazy">`
+  : `<div class="tcover"><span class="cap">20 Seconds<i class="sep"></i>${esc(p.issue || '')}</span><b>${esc(title(p))}</b><span class="cap">${esc(p.status || '')}</span></div>`;
+const LOGO = `<svg class="logo__svg" viewBox="0 0 66 31" aria-hidden="true"><path fill="currentColor" d="M0 29.9295V29.7977C0 26.1343 3.05515 21.631 8.89816 17.1277C13.8991 13.2436 15.1838 12.0512 15.1838 8.38777C15.1838 5.25468 13.4564 2.51717 9.25167 2.51717C5.3113 2.51717 3.27645 4.4148 2.52344 8.60849H0.178193C0.753009 3.74977 3.80528 0.350098 9.25167 0.350098C15.1838 0.350098 17.7072 4.36607 17.7072 8.25304C17.7072 12.7563 15.8046 14.3014 10.4042 18.6728C6.15628 22.1613 3.54374 24.896 2.65853 27.6793H18.9028L18.5033 29.9295H0Z"/><path fill="currentColor" d="M39.7311 14.9178C39.7311 21.6661 37.9996 30.2795 30.1922 30.2795C22.3847 30.2795 20.6532 22.332 20.6532 15.1398C20.6532 7.94751 22.693 0 30.3247 0C37.9564 0 39.7311 7.94751 39.7311 14.9178ZM23.226 15.183C23.226 20.8647 24.4244 28.057 30.1922 28.057C35.9599 28.057 37.2016 21.1761 37.2016 14.9149C37.2016 9.32255 36.0924 2.17353 30.3679 2.17353C24.6434 2.17353 23.226 8.69989 23.226 15.1801V15.183Z"/><path fill="currentColor" d="M47.7994 21.1533C48.4733 24.0652 50.5382 25.376 53.9051 25.376C57.272 25.376 58.706 24.0249 58.706 21.915C58.706 19.5091 57.315 18.4944 52.3478 17.356C44.4296 15.4991 42.4938 12.5872 42.4938 8.66063C42.4938 3.59573 46.2851 0.175049 53.148 0.175049C60.854 0.175049 63.9284 4.31148 64.35 8.57439H58.032C57.6965 6.76057 56.7271 4.8174 52.9788 4.8174C50.4092 4.8174 48.8949 5.87234 48.8949 7.942C48.8949 10.0117 50.1166 10.8136 54.8343 11.8686C63.2573 13.8951 65.11 17.0197 65.11 21.1562C65.11 26.4338 61.1093 30.1045 53.4434 30.1045C45.7775 30.1045 42.1554 26.474 41.4814 21.1562H47.7994V21.1533Z"/></svg>`;
+const L20S = `<span class="l20s">${LOGO}</span>`;
+const when = p => p.status === 'preorder' ? 'Winter 2026' : p.released ? ldate(p.released) : (p.year || '');
+const pnameH = p => p.issue ? `${L20S} Issue ${p.issue}` : esc(pname(p));
+const pname = p => p.issue ? `20S Issue ${p.issue}` : p.type === 'vinyl' ? `Famous Grapes ${p.label || ''}` : `20S ${p.code || ''}`;
+const cov = p => `<a class="cov" href="#/product/${p.id}"><div class="cov__img${p.back ? ' has-back' : ''}">${cover(p)}${p.back ? `<img class="cov__back" src="${esc(p.back)}" alt="" loading="lazy">` : ''}</div>
+  <div class="cov__t"><b class="t-ttl">${pnameH(p)}</b><span class="t-gdate">${esc(when(p))}</span></div></a>`;
+const card = p => { const g = p.gallery || [], b = p.type === 'magazines' ? g[1] : (p.type === 'vinyl' ? g[1] : '');
+  return `<a class="card" href="#/product/${p.id}" data-big="${esc(pimg(p))}" data-cap="${esc(pname(p) + ', ' + title(p))}">
+  <div class="card__img">${pimg(p) ? `<img class="a${b ? '' : ' solo'}" src="${esc(pimg(p))}" alt="" loading="lazy">${b ? `<img class="b" src="${esc(b)}" alt="" loading="lazy">` : ''}` : cover(p)}</div>
+  <div class="card__t"><span><b class="t-ttl">${esc(pname(p))}</b>${wk(title(p))}</span><span class="t-date">${money(p.price)}</span></div></a>`; };
+const head = (h, right = '') => `<div class="mod__head"><h2>${h}</h2>${right}</div>`;
+
+/* Polaroid */
+const eventPics = events.filter(e => e.photo).map(e => e.photo);
+const art = e => e.a ? 'https://i1.sndcdn.com/' + e.a : eventPics[e.n % eventPics.length];
+const pola = (src, n, capt, top = 'radio') => `<figure class="pola"><div class="pola__top"><span>#${n}</span><span class="logo">${LOGO}</span><span>${esc(top)}</span></div>
+  <div class="pola__img"><img src="${esc(src)}" alt="" loading="lazy"></div><figcaption class="pola__cap">${esc(capt)}</figcaption></figure>`;
+// una sola polaroid: copertina, conduttore sotto, città in alto a destra
+const pols = e => pola(art(e), e.n, e.h || '20 Seconds', e.f || 'radio');
+
+/* ---------- pagine ---------- */
+const V = {};
+
+V.home = () => {
+  const ep = R[0], ev = events.find(e => e.id === `issue-${latest.issue}-launch-bologna`) || events[0];
+  // fotogrammi del numero che scorrono come un video sopra lo sfondo
+  const frames = Array.from({ length: 17 }, (_, i) => `assets/img/frames9/${String(i).padStart(2, '0')}.jpg`);
+  return `
+  <section class="stack stack--1"><div class="stack__pin">
+    <div class="slide hero"><div class="slide__media">
+      <div class="hero__frames">${frames.map((f, i) => `<img src="${esc(f)}" alt="" class="${i ? '' : 'on'}">`).join('')}</div></div>
+      <div class="slide__in"><h1>${L20S} Issue ${latest.issue}</h1>
+        <a class="more" href="#/product/${latest.id}">Get the last issue</a></div></div>
+  </div></section>
+  <section class="band band--ev">
+    <a class="slide" href="#/event/${ev.id}"><div class="slide__media"><img src="assets/img/home/event-c.jpg" alt=""></div>
+      <div class="slide__in"><h1>Launch event</h1>
+        <span class="more">Issue ${latest.issue}, ${esc(ev.cityLabel)}</span></div></a>
+  </section>
+  <section class="band band--radio">
+    <a class="slide" href="#/radio/${ep.n}"><div class="slide__media"><img src="assets/img/home/radio.jpg" alt="" style="object-position:50% 30%"></div>
+      <div class="slide__in"><h1>Radio Ep. ${ep.n}</h1>
+        <span class="more">Listen now</span></div></a>
+  </section>
+  <section class="mod home-archive"><h2 class="sec">Magazines</h2><div class="hscroll"><div class="hscroll__track">${issues.map(cov).join('')}</div></div>
+    <a class="more" href="#/archive">All issues</a></section>
+  <section class="mod home-merch"><h2 class="sec">Shop</h2><div class="shopgrid">${shopMix().map(mcard).join('')}</div>
+    <a class="more" href="#/store">Shop all</a></section>
+  <section class="radio home-radio home-fg">
+    <h2 class="home-fg__logo"><span class="fg">Famous<br>Grapes</span></h2>
+    <div class="home-fg__cols">
+      <div class="home-fg__col fg-radio"><h3 class="sec">Radio</h3><div class="fg-radio__in">
+        <a href="#/radio/${ep.n}" class="fg-ep"><span class="cap" style="color:var(--hl)">New episode</span>
+          <h4>Episode ${ep.n}</h4><span class="home-radio__date">${esc(ldate(ep.d))}</span>
+          <p class="home-radio__host">Hosted by ${nm(ep.h)}, from ${nm(ep.f)}</p></a>
+        <div class="fg-polas">${pola(art(ep), ep.n, ep.h)}${pola(eventPics[0], ep.n, ep.f)}</div>
+        </div><div class="ttable">${tracks(ep, 99)}</div><a class="more" href="#/radio">All episodes</a></div>
+      <div class="home-fg__col fg-shopcol"><h3 class="sec">Shop</h3>
+        <div class="shopgrid shopgrid--dark">${S.products.filter(p => p.type === 'vinyl').map(mcard).join('').replace(/assets\/img\/official\//g, 'assets/img/official-trim/')}</div>
+        <a class="more" href="#/label">All releases</a></div>
+    </div>
+  </section>`;
+};
+
+/* tracklist “smarmellata”: numero mono, artista Acumin, opera serif */
+const tracks = (e, max = 99) => `<ol class="tlist">${(e.t || []).slice(0, max).map((t, i) => {
+  const [a, ...r] = t.split(' – '); const rest = r.join(' – '), k = rest.endsWith(')') ? rest.lastIndexOf(' (') : -1;
+  const work = k > 0 ? rest.slice(0, k) : rest, info = k > 0 ? rest.slice(k + 2, -1) : '';
+  return `<li class="tr"><span class="tr__n">${String(i + 1).padStart(3, '0')}</span> <b>${esc(a)}</b> ${wk(work)}${info ? `<sup>${esc(info)}</sup>` : ''}</li>`; }).join('')}</ol>`;
+
+const mini = p => `<a class="mini__i" href="#/product/${p.id}"><div class="mini__img"><img src="${esc(pimg(p))}" alt="" loading="lazy"></div>
+  <div class="mini__t"><span>${esc(title(p))}</span>${p.price == null ? '<span class="soon">Soon</span>' : `<span>${money(p.price)}</span>`}</div></a>`;
+// card del merch: i vinili Famous Grapes hanno il riquadro nero, il resto bianco
+const mcard = p => `<a class="mcard${p.type === 'vinyl' ? ' mcard--dark' : ''}" href="#/product/${p.id}"><div class="mcard__img"><img src="${esc(pimg(p))}" alt="" loading="lazy"></div>
+  <div class="mcard__t"><span>${esc(title(p) || pname(p))}</span>${p.price == null ? '<span class="soon">Soon</span>' : `<span>${money(p.price)}</span>`}</div></a>`;
+// forma d'onda disegnata (non quella di SoundCloud): barre verticali con altezze stabili per episodio
+const waveSVG = seed => { let x = seed * 7919, b = '';
+  for (let i = 0; i < 140; i++) { x = (x * 9301 + 49297) % 233280; const r = x / 233280, h = 8 + 92 * (.35 + .65 * Math.abs(Math.sin(i / 9 + seed))) * (.45 + .55 * r);
+    b += `<rect x="${i * 5}" y="${(100 - h) / 2}" width="2.2" height="${h}"/>`; }
+  return `<svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">${b}</svg>`; };
+// shop in home: 8 pezzi, i vinili (riquadro nero) sparsi come nello schizzo
+const shopMix = () => { const m = S.products.filter(p => p.type === 'merch'), v = S.products.filter(p => p.type === 'vinyl'), mg = issues.filter(p => p.price != null && p.image);
+  return [m[0], mg[0], m[1], m[2], mg[1], mg[2], mg[3], mg[4]].filter(Boolean); };
+// onda fitta per la barra radio: tante barre sottili, picchi esagerati ogni tanto
+const waveDense = seed => { let x = seed * 7919 + 13, b = ''; const N = 900;
+  for (let i = 0; i < N; i++) { x = (x * 9301 + 49297) % 233280; const r = x / 233280;
+    const env = .7 + .3 * Math.abs(Math.sin(i / 53 + seed));
+    let h = 6 + 70 * env * (.3 + .7 * r); if (r > .965) h = 92 + 8 * r; if (r < .04) h = 3;
+    b += `<rect x="${i}" y="${(100 - h) / 2}" width=".62" height="${h.toFixed(1)}"/>`; }
+  return `<svg viewBox="0 0 ${N} 100" preserveAspectRatio="none" aria-hidden="true">${b}</svg>`; };
+const split = list => `<div class="split"><div class="split__big"><span class="cap" data-bigcap>${esc(pname(list[0]) + ', ' + title(list[0]))}</span><img data-bigimg src="${esc(pimg(list[0]))}" alt=""></div>
+  <div class="grid">${list.map(card).join('')}</div></div>`;
+
+V.archive = () => `<div class="pagehead"><h1>Magazines</h1><span class="cap pagehead__meta">${issues.length} issues<br>2019 to 2026</span></div>
+  <section class="mod"><div class="covers">${issues.map(cov).join('')}</div></section>`;
+
+// merch: per ora prodotti duplicati e segnaposto (5 shirt, 5 felpe, 5 cap, 5 tote, 2 sciarpe)
+// in hover scorrono a scatti le foto ambientate (PROVVISORIE: nostre foto in attesa degli shooting del merch)
+const HOVER = ['assets/img/home/event-a.jpg', 'assets/img/home/event-b.jpg', 'assets/img/home/event-c.jpg', 'assets/img/home/radio.jpg',
+  ...[0, 3, 5, 8, 11, 14].map(n => `assets/img/frames9/${String(n).padStart(2, '0')}.jpg`)];
+// riferimenti di stile mandati per Daniel: segnaposto da sostituire con gli scatti veri, non pubblicare
+const RF = n => `assets/img/merch/ref/${n}.jpg`;
+const REF = { 'T-shirt': [RF('tee-a'), ...[0, 1, 2, 3, 4, 5].map(k => RF('tee-v' + k)), RF('tee-b')],
+  Hoodie: [0, 2, 4, 1, 3, 5].map(k => RF('tee-v' + k)), Cap: [RF('tee-b'), RF('tee-a')], 'Tote bag': [RF('tote')], Scarf: [RF('scarf')] };
+const MERCH = (() => { const P_ = id => S.products.find(p => p.id === id) || {};
+  const a = P_('tee-ambient'), sp = P_('tee-spiral'), cap = P_('cap-print-only');
+  const row = (kind, n, base) => Array.from({ length: n }, (_, k) => {
+    const src = Array.isArray(base) ? base[k % base.length] : base;
+    return { kind, name: src && src.title ? src.title : `${kind} ${String(k + 1).padStart(2, '0')}`, img: src ? pimg(src) : '', id: src ? src.id : '',
+      hov: REF[kind] || HOVER }; });
+  // mescolati: le categorie si alternano invece di stare a gruppi
+  const G = [row('T-shirt', 5, [a, sp]), row('Cap', 5, cap), row('Hoodie', 5, null), row('Tote bag', 5, null), row('Scarf', 2, null)], out = [];
+  const max = Math.max(...G.map(g => g.length)); for (let k = 0; k < max; k++) G.forEach(g => { if (g[k]) out.push(g[k]); });
+  return out; })();
+const mtile = m => `<a class="mcard mtile" data-k="${m.kind}" href="${m.id ? `#/product/${m.id}` : '#/store'}" data-hov="${m.hov.join('|')}">
+  <div class="mcard__img">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy">` : `<span class="mtile__ph">${esc(m.kind)}<br>photo soon</span>`}<img class="mtile__hov" alt="" loading="lazy"></div>
+  <div class="mcard__t"><span>${esc(m.name)}</span><span>Soon</span></div></a>`;
+const MK = [['all', 'All'], ['T-shirt', 'T-shirts'], ['Hoodie', 'Hoodies'], ['Cap', 'Caps'], ['Tote bag', 'Tote bags'], ['Scarf', 'Scarves']];
+V.store = () => `<div class="pagehead"><h1>Merch</h1></div>
+  <div class="tabs mtabs">${MK.map(([k, l], i) => `<button data-mk="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div>
+  <section class="mod"><div class="shopgrid mgrid">${mgrid()}</div></section>`;
+// foto ambientate e video mescolati alla griglia dei prodotti (posizioni fisse ma sparse)
+function mgrid() { const t = MERCH.map(mtile);
+  const ed = (src, cls = '', k = '') => `<div class="medit ${cls}" data-k="${k}">${/\.mp4$/.test(src) ? `<video src="${src}" autoplay muted loop playsinline></video>` : `<img src="${src}" alt="" loading="lazy">`}</div>`;
+  const ins = [[2, ed(RF('tee-a'), 'medit--tall', 'T-shirt')], [5, ed('assets/img/merch/ref/video.mp4', 'medit--big', 'T-shirt')], [11, ed(RF('tote'), 'medit--wide', 'Tote bag')], [15, ed(RF('tee-b'), 'medit--tall', 'T-shirt')], [18, ed(RF('scarf'), 'medit--big', 'Scarf')]];
+  ins.reverse().forEach(([k, h]) => t.splice(Math.min(k, t.length), 0, h)); return t.join(''); }
+// close-up di dettagli estratti dai PDF
+const DETAILS = { 'issue-9': Array.from({ length: 16 }, (_, i) => `assets/img/frames9/${String(i + 1).padStart(2, '0')}.jpg`) };
+V.product = id => {
+  const p = P(id); if (!p) return V.home();
+  const mag = p.type === 'magazines';
+  const tr = g => /assets\/img\/official\//.test(g) ? g.replace('assets/img/official/', 'assets/img/official-trim/').replace(/\.(png|webp|jpeg)$/i, '.jpg') : g;
+  const img = mag ? pimg(p) : tr(pimg(p) || '');
+  const mocks = (p.gallery || []).filter(g => g && g !== img).slice(mag ? 1 : 0).map(tr);
+  const det = DETAILS[p.id] || [];
+  const mix = det.map((d, k) => [((k * 7919) % 97), d]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const shots = []; mocks.forEach((m, k) => { const a = `<img class="mock" src="${esc(m)}" alt="" loading="lazy">`, b = mix[k] ? `<div class="det"><img src="${esc(mix[k])}" alt="" loading="lazy"></div>` : ''; shots.push(...(k % 2 ? [b, a] : [a, b]).filter(Boolean)); });
+  const feat = (p.featuring || []).map(f => Array.isArray(f) ? f : [f, '']).filter(f => f[0]);
+  const buy = p.price != null;
+  const name = mag ? `${L20S} Issue ${p.issue}` : esc(p.title || p.name || pname(p));
+  const lead = mag ? `20 Seconds Issue ${p.issue}${title(p) && p.issue !== 6 ? `: ${title(p)}` : p.issue === 6 ? ': 20(PARA)SECONDS' : ''}` : (p.title || p.name || '');
+  const para = (t, k) => { if (k || !lead) return `<p>${esc(t)}</p>`;
+    if (t.startsWith(lead)) return `<p><b>${esc(lead)}</b>${esc(t.slice(lead.length))}</p>`;
+    const m = t.match(/^Issue \d+, “[^”]+,” /); if (m) return `<p><b>${esc(lead)}</b> ${esc(t.slice(m[0].length))}</p>`;
+    return mag ? `<p><b>${esc(lead)}</b> ${esc(t)}</p>` : `<p>${esc(t)}</p>`; };
+  return `<section class="pdz${mag ? '' : ' pdz--x'}">
+  <div class="pdz__l">
+    <div class="pdz__hero"><div class="pdz__bg">${img ? `<img src="${esc(img)}" alt="">` : ''}</div>
+      <div class="pdz__obj">${img ? `<img src="${esc(img)}" alt="${esc(pname(p))}">` : cover(p)}</div></div>
+    ${shots.length ? `<div class="pdz__shots">${shots.join('')}</div>` : ''}
+  </div>
+  <aside class="pdz__r"><div class="pdz__in"><div class="pdz__head"><div><b>${name}</b>${p.type === 'vinyl' ? '' : `<span>${esc(when(p) || '')}</span>`}</div>
+      <div class="r"><span>${buy ? money(p.price) : 'Soon'}</span><button class="pdz__add" ${buy ? `data-add="${p.id}"` : 'disabled'}>${buy ? (p.status === 'preorder' ? 'Preorder' : 'Add to cart') : 'Available soon'}</button></div></div>
+    <div class="pdz__first">
+    <div class="pdz__txt${mag ? '' : ' clamp'}">${(mag ? (p.desc || []).filter((t, k, A) => k === 0 || k === A.length - 1) : (p.desc || [])).map(para).join('')}</div>${mag ? '' : '<button class="pdz__more" hidden>Show more</button>'}
+    </div>
+    ${(p.specs || []).length ? `<p class="pdz__specs">${p.specs.map(esc).join('<br>')}</p>` : ''}
+    ${feat.length ? `<div class="pdz__feat"><span class="pdz__k">Featuring</span><ul>${feat.map(f => `<li><span>${esc(f[0])}</span><span>${esc(f[1] || '')}</span></li>`).join('')}</ul></div>` : ''}
+    <div class="pdz__foot">
+      <details><summary>Shipping &amp; Terms</summary><p>Shipping worldwide from Berlin.<br>UK: Public Knowledge Books.</p></details>
+      <details><summary>Credits &amp; Contact</summary><p><a href="mailto:info@20secondsmag.com">info@20secondsmag.com</a></p></details>
+    </div>
+  </div></aside>
+</section>
+${more(p)}`;
+};
+// in fondo a ogni prodotto: scorrimento orizzontale con gli altri della stessa categoria
+function more(p) { const same = S.products.filter(x => x.type === p.type && x.id !== p.id && pimg(x));
+  if (!same.length && p.type !== 'merch') return '';
+  const h = { magazines: 'More Magazines', vinyl: 'More from Famous Grapes', merch: 'More Merch' }[p.type] || 'More';
+  const items = p.type === 'magazines' ? same.sort((a, b) => b.issue - a.issue).map(cov) : p.type === 'merch' ? MERCH.filter(m => m.id !== p.id).map(mtile) : same.map(mcard);
+  return `<section class="pmore${p.type === 'vinyl' ? ' pmore--dark' : ''}"><div class="pmore__in mod"><h2 class="sec">${h}</h2><div class="hscroll"><div class="hscroll__track" data-n="${items.length}">${(items.join('')).repeat(3)}</div></div></div></section>`; }
+
+V.radio = n => {
+  const e = R.find(x => x.n === +n) || R[0];
+  const url = 'https://soundcloud.com/20-seconds/' + e.u;
+  const tr = (e.t || []).map(t => { const [a, ...r] = t.split(' – '); return `<li><span><b>${esc(a)}</b>${esc(r.join(' – '))}</span></li>`; }).join('');
+  return `<div class="radio" style="padding-bottom:62px">
+  <div class="pagehead" style="padding-top:60px"><h1>Radio</h1><span class="cap mute" style="text-align:right">Since 2023<i class="sep"></i>${R.length} episodes<br>Broadcast with Famous Grapes</span></div>
+  <div class="rlay"><div class="rlist">${R.map(x => `<a class="rcard${x.n === e.n ? ' on' : ''}" href="#/radio/${x.n}">
+      <div class="rcard__t">${nm(x.h || '20 Seconds')}<small>EP${x.n}</small></div>
+      <div class="rcard__m">${dt(ldate(x.d))}<span class="mute">${esc(x.f || '')}</span><span class="mute">${(x.t || []).length} tracks</span></div>
+      <div class="pols">${pols(x)}</div></a>`).join('')}</div>
+    <div class="rdetail"><span class="cap" style="color:var(--hl)">Episode ${e.n}<i class="sep"></i>${fdate(e.d)}</span>
+      <h1 style="margin-top:10px">Episode ${e.n}</h1><p style="font-size:24px;text-transform:none;margin-top:8px">Hosted by ${nm(e.h || '20 Seconds')}</p>
+      <div class="pols">${pols(e)}</div>
+      <div class="rlinks"><span class="mute">From ${nm(e.f || '')}</span><a target="_blank" rel="noopener" href="${url}">SoundCloud</a><a href="#/radio/${(R[R.indexOf(e) + 1] || R[0]).n}">Next</a></div>
+      <div class="ttable">${tracks(e)}</div></div></div></div>`;
+};
+
+V.label = () => `<div class="label"><div class="pagehead" style="padding-top:60px"><span class="fg">Famous<br>Grapes</span>
+  <p class="mono" style="max-width:360px">Record label and event series exploring the aural and visual articulations of experimental music.<br><br><a class="more" target="_blank" rel="noopener" href="https://famous-grapes.com/">famous-grapes.com</a></p></div>
+  <section class="mod"><div class="shopgrid shopgrid--dark">${S.products.filter(p => p.type === 'vinyl').map(mcard).join('').replace(/assets\/img\/official\//g, 'assets/img/official-trim/')}</div></section></div>`;
+
+const edate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+// eventi: strisce di foto; il singolo evento mostra i dettagli se deve ancora accadere, le foto se è passato
+const EVGAL = {
+  'issue-9-launch-bologna': ['assets/img/home/event-a.jpg', 'assets/img/home/event-b.jpg', 'assets/img/home/event-c.jpg'],
+  'miniawy-djelic': ['assets/img/events/ev-milan-1.jpg', 'assets/img/events/ev-milan-2.jpg', 'assets/img/events/ev-milan-3.jpg', 'assets/img/events/ev-milan-4.jpg', 'assets/img/events/ev-milan-5.jpg', 'assets/img/events/ev-milan-6.jpg', 'assets/img/events/ev-milan-7.jpg'],
+  'issue-7-launch-milano': ['assets/img/events/ev-frabs-1.jpg', 'assets/img/events/ev-frabs-2.jpg', 'assets/img/events/ev-frabs-3.jpg'],
+  'issue-9-launch-naples-2': ['assets/img/events/ev-napoli-1.jpg', 'assets/img/events/ev-napoli-2.jpg'],
+  'issue-4-launch-toronto': ['assets/img/events/ev-toronto-1.jpg'],
+  '20fps-1': ['assets/img/events/ev-20fps-1.jpg', 'assets/img/events/ev-20fps-2.jpg', 'assets/img/events/ev-20fps-3.jpg', 'assets/img/events/ev-20fps-4.jpg']
+};
+const evImg = e => (EVGAL[e.id] || [])[0] || e.photo || '';
+const estrip = (e, big) => `<a class="estrip${big ? ' estrip--big' : ''}${evImg(e) ? '' : ' estrip--none'}" href="#/event/${e.id}">
+  <div class="estrip__media">${evImg(e) ? `<img src="${esc(evImg(e))}" alt="" loading="lazy">` : ''}</div>
+  <div class="estrip__in"><h2>${esc(e.title)}</h2><span class="more">${edate(e.date)}, ${esc(e.cityLabel || '')}</span></div></a>`;
+V.events = () => {
+  const up = events.filter(e => e.date >= today).sort((a, b) => a.date < b.date ? -1 : 1);
+  const past = events.filter(e => e.date < today).sort((a, b) => a.date < b.date ? 1 : -1);
+  return `<div class="pagehead"><h1>Events</h1><span class="cap pagehead__meta">${up.length} upcoming<br>${past.length} past</span></div>
+  ${up.length ? `<section class="evsec"><h2 class="sec">Upcoming</h2><div class="estrips">${up.map(e => estrip(e)).join('')}</div></section>` : ''}
+  <section class="evsec"><h2 class="sec">Past</h2><div class="estrips">${past.map(e => estrip(e)).join('')}</div></section>`;
+};
+
+V.event = id => {
+  const e = events.find(x => x.id === id); if (!e) return V.events();
+  const body = [].concat(e.body || e.desc || []).flatMap(t => String(t).split('\n')).map(t => t.trim()).filter(t => t && !/[{}]|^#block|--[a-z-]+\s*:|^[a-z-]+\s*:\s*[^ ]+;$/i.test(t)), soon = e.date >= today;
+  const gal = EVGAL[e.id] ? EVGAL[e.id] : [...new Set([...(e.gallery || []), e.photo].filter(Boolean))];
+  const info = `<div class="evd__grid">
+      <div><span class="pdz__k">When</span><p>${edate(e.date)}${e.time ? `<br>${esc(e.time)}` : ''}</p></div>
+      <div><span class="pdz__k">Where</span><p>${esc(e.venue || 'TBA')}${e.address ? `<br>${esc(e.address)}` : ''}</p></div>
+      ${(e.tags || []).length ? `<div><span class="pdz__k">Programme</span><p>${e.tags.map(esc).join('<br>')}</p></div>` : ''}
+    </div>`;
+  return `<div class="evd">${estrip(e, true)}
+  <section class="evd__body">
+    <div class="evd__txt">${body.map(t => `<p>${esc(t)}</p>`).join('')}
+      ${soon && e.url ? `<div class="evd__btns"><a class="more" target="_blank" rel="noopener" href="${esc(e.url)}">Tickets and info</a></div>` : ''}</div>
+    ${info}
+  </section>
+  ${!soon ? (gal.length ? `<section class="evd__gal">${gal.map((g, k) => `<figure class="evd__ph${k % 3 === 0 ? ' evd__ph--w' : ''}"><img src="${esc(g)}" alt="" loading="lazy"></figure>`).join('')}</section>` : `<section class="evd__gal"><p class="mtile__ph" style="position:static;padding:80px 0">Photos soon</p></section>`) : ''}
+  </div>`;
+};
+
+V.about = () => {
+  const A = S.about || {};
+  const lines = ['20 Seconds is a', 'print-only <i>magazine</i>', 'for experimental', 'music and art.', 'Twice a year,', 'no filler, <i>no ads,</i>', 'only people.'];
+  const words = lines.map(l => `<span class="ab-line">${l.split(' ').map(w => `<span class="ab-w">${w}</span>`).join(' ')}</span>`).join('');
+  const names = [...new Set([...(window.CREDITS || []), ...S.products.filter(p => p.type === 'magazines').sort((a, b) => (parseInt(String(a.id).replace(/\D/g, '')) || 0) - (parseInt(String(b.id).replace(/\D/g, '')) || 0)).flatMap(p => (p.featuring || []).map(f => Array.isArray(f) ? f[0] : f))]
+    .map(n => String(n || '').trim()).filter(n => n && n.length < 40 && !/announced/i.test(n)))]
+    .filter((n, i, a) => a.findIndex(m => m.toLowerCase().replace(/\s+/g, ' ') === n.toLowerCase().replace(/\s+/g, ' ')) === i);
+  // ordine alfabetico
+  // ogni tanto un nome da solo, quasi al centro della pagina
+  const rows = []; for (let i = 0, k = 0; i < names.length; k++) {
+    const h = Math.sin(k * 78.233) * 43758.5453 % 1;
+    if (k % 7 === 3 || k % 11 === 8) { rows.push([names[i], null, Math.round(h * 90)]); i += 1; }
+    else { const n = 3 + Math.floor(Math.abs(h) * 4), a = names.slice(i, i + n); i += n; const c = Math.ceil(a.length / 2); rows.push([a.slice(0, c), a.slice(c)]); }
+  }
+  const st = i => 's' + [1, 5, 3, 1, 6, 2, 1, 4, 3, 5, 1, 2, 6][i % 13];
+  const spl = n => String(n || '').split(' ').map(w => `<span class="fw">${[...w].map(c => `<span class="fl">${esc(c)}</span>`).join('')}</span>`).join(' ');
+  const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  // lettera: mesostico (come Cage) che scrive TWENTY SECONDS lungo l'asse
+  const ws = smart([...(A.manifesto || []), A.intro || '', ...(A.paragraphs || [])].join(' ')).split(/\s+/).filter(Boolean);
+  let k = 0; const meso = [];
+  for (const L of 'TWENTYSECONDS') {
+    const buf = [];
+    while (k < ws.length) { const w = ws[k++]; buf.push(w); if (w.toUpperCase().includes(L) && buf.join(' ').length > 3) break; }
+    const line = buf.join(' '), off = line.length - buf[buf.length - 1].length + buf[buf.length - 1].toUpperCase().indexOf(L);
+    if (off < line.length - buf[buf.length - 1].length) break;
+    // parole in eccesso: righe in più, allineate all'asse, senza lettera
+    while (buf.length > 3) { const ch = buf.splice(0, Math.min(3, buf.length - 2)).join(' '); meso.push(`<div class="meso__l"><span>${esc(ch.toLowerCase())}</span><b></b><span></span></div>`); }
+    const ln = buf.join(' '), of2 = off - (line.length - ln.length);
+    meso.push(`<div class="meso__l"><span>${esc(ln.slice(0, of2).toLowerCase())}</span><b>${L}</b><span>${esc(ln.slice(of2 + 1).toLowerCase())}</span></div>`);
+    if (k >= ws.length) break; continue;
+    meso.push(`<div class="meso__l"><span>${esc(line.slice(0, off).toLowerCase())}</span><b>${L}</b><span>${esc(line.slice(off + 1).toLowerCase())}</span></div>`);
+    if (k >= ws.length) break;
+  }
+  const team = (A.team || []).map(t => `<div><dt>${esc(t.role || '')}</dt><dd>${nm(t.name || t)}</dd></div>`).join('');
+  const typed = [A.intro || '', (A.manifesto || []).find(t => /^Independence/.test(t)) || ''].map(t => smart(t).replace(/\s*[—–]\s*/g, ', ')).filter(Boolean);
+  return `${abText(typed, A.manifestoSign || 'Daniel Melfi', A)}
+
+
+  <section class="ring" id="ring"><div class="ring__in">${(() => {
+    const T = ['Contributors, issues one to nine.', 'Writers, photographers, translators, artists and musicians', 'who gave their time, their work and their trust', 'to an independent magazine made on paper.', `${names.length} names, in order of appearance.`];
+    const G = 84, C = -125, h = Math.ceil(names.length / 2), ring = (list, k) => list.map((n, i) => `<span class="ring__n" data-k="${k}" data-a="${(C + G / 2 + i * (360 - G) / list.length).toFixed(3)}">${[...n].map(x => `<span class="tc">${esc(x)}</span>`).join('')}</span>`).join('');
+    const inn = [], out = []; names.forEach(n => (n.length <= 16 && inn.length < names.length * .4 ? inn : out).push(n));
+    return T.map((t, l) => [...t].map((x, i) => `<span class="ring__n ring__ch tc" data-l="${l}" data-o="${(i - (t.length - 1) / 2).toFixed(1)}">${esc(x)}</span>`).join('')).join('') + ring(out, 0) + ring(inn, 1);
+  })()}</div></section>`;
+};
+
+V.stockist = () => `<div class="stock"><div id="map"></div><div class="shops">${Object.entries(S.stockists).map(([k, c]) =>
+  `<h4>${esc(c.label)}</h4>` + c.shops.map((s, i) => `<button data-shop="${k}:${i}">${esc(s.name)}<small>${esc(s.address || '')}</small></button>`).join('')).join('')}</div></div>`;
+
+/* ---------- mappa 3D b/n (dalla versione precedente) ---------- */
+const INK = '#000', PAPER = '#fff', roadW = (lo, hi) => ['interpolate', ['exponential', 1.5], ['zoom'], 5, lo, 18, hi];
+const MAP_STYLE = { version: 8, light: { anchor: 'viewport', color: '#fff', intensity: .55, position: [1.3, 210, 35] },
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' } },
+  layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': PAPER } },
+    { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': INK } },
+    { id: 'river', type: 'line', source: 'omt', 'source-layer': 'waterway', paint: { 'line-color': INK, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, .5, 16, 6] } },
+    { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 11, paint: { 'fill-color': PAPER, 'fill-outline-color': INK } },
+    { id: 'building', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': PAPER, 'fill-outline-color': INK } },
+    { id: 'rail', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 9, filter: ['==', ['get', 'class'], 'rail'], paint: { 'line-color': INK, 'line-width': 1, 'line-dasharray': [3, 2] } },
+    { id: 'road-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'tertiary']]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': INK, 'line-width': roadW(.2, 5) } },
+    { id: 'road-main', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 6, filter: ['in', ['get', 'class'], ['literal', ['primary', 'secondary', 'trunk']]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': INK, 'line-width': roadW(.4, 10) } },
+    { id: 'road-motorway', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 5, filter: ['==', ['get', 'class'], 'motorway'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': INK, 'line-width': roadW(.6, 14) } },
+    { id: 'border', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': INK, 'line-width': 1.2, 'line-dasharray': [4, 2] } },
+    { id: 'building-3d', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 14, filter: ['!=', ['get', 'hide_3d'], true], paint: {
+      'fill-extrusion-color': '#f4f4f2', 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, ['coalesce', ['get', 'render_height'], 10]],
+      'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } },
+    { id: 'street-name', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: { 'text-color': INK, 'text-halo-color': PAPER, 'text-halo-width': 2 } },
+    { id: 'place', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb', 'country']]], layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': ['match', ['get', 'class'], 'country', 13, 'city', 13, 11], 'text-transform': ['match', ['get', 'class'], 'country', 'uppercase', 'none'], 'text-letter-spacing': ['match', ['get', 'class'], 'country', .15, 0] }, paint: { 'text-color': INK, 'text-halo-color': PAPER, 'text-halo-width': 2 } }
+  ] };
+let map = null, markers = {};
+const loadMap = () => window.maplibregl ? Promise.resolve() : new Promise((res, rej) => {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css'; document.head.appendChild(l);
+  const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+function setShop(key, fly) {
+  $$('.shops button').forEach(b => b.classList.toggle('on', b.dataset.shop === key));
+  Object.entries(markers).forEach(([k, m]) => m.getElement().classList.toggle('on', k === key));
+  const m = markers[key]; if (fly && m && map) map.flyTo({ center: m.getLngLat(), zoom: 15.6, pitch: 58, bearing: -18, duration: 1800, essential: true });
+}
+function initMap() {
+  if (map) { map.remove(); map = null; } markers = {};
+  loadMap().then(() => {
+    const el = $('#map'); if (!el) return;
+    map = new maplibregl.Map({ container: el, style: MAP_STYLE, center: [9, 49.5], zoom: 3.6, pitch: 30, attributionControl: false, dragRotate: false });
+    map.addControl(new maplibregl.AttributionControl({ compact: true }));
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
+    Object.entries(S.stockists).forEach(([k, c]) => c.shops.forEach((s, i) => {
+      if (s.lat == null) return; const key = k + ':' + i;
+      const pin = document.createElement('button'); pin.className = 'pin'; pin.setAttribute('aria-label', s.name); pin.innerHTML = '<span></span>';
+      pin.addEventListener('click', ev => { ev.stopPropagation(); setShop(key, true); const b = $(`.shops button[data-shop="${key}"]`); b && b.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      markers[key] = new maplibregl.Marker({ element: pin }).setLngLat([s.lng, s.lat]).addTo(map);
+    }));
+  }).catch(() => { const el = $('#map'); if (el) el.innerHTML = '<p class="empty" style="padding:var(--g)">Map unavailable offline.</p>'; });
+}
+
+/* ---------- router ---------- */
+let route = '';
+// la foto del prodotto finisce dove finisce il primo blocco della colonna
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pdz__more'); if (!b) return;
+  const t = $('.pdz__txt'), open = t.classList.toggle('clamp'); b.textContent = open ? 'Show more' : 'Show less'; });
+function fitPdz() { const t = $('.pdz--x .pdz__txt.clamp'), mb = $('.pdz__more'); if (t && mb) mb.hidden = t.scrollHeight <= t.clientHeight + 2;
+  const h = $('.pdz__hero'), hd = $('.pdz__head'), f = $('.pdz__first'); if (!h || !hd || !f || $('.pdz--x')) return; f.style.minHeight = (h.offsetHeight - hd.offsetHeight) + 'px'; }
+addEventListener('resize', fitPdz);
+/* ABOUT, versioni del testo (nomi per richiamarle): macchina, scala, partitura, disco, eco, deriva. "Carta" = fondo carta su tutto il sito */
+const ABV = [['colonna', 'Colonna'], ['macchina', 'Macchina'], ['scala', 'Scala'], ['partitura', 'Partitura'], ['disco', 'Disco'], ['eco', 'Eco'], ['deriva', 'Deriva']];
+const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lss = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let abv = (document.documentElement.classList.contains('prove') && lsg('abv')) || 'colonna';
+function abText(typed, sign, AB = {}) {
+  const words = typed.join(' ').split(/\s+/), w = x => `<span class="tc">${esc(x)}</span>`;
+  let body = '';
+  if (abv === 'colonna') {
+    const L = ['20 Seconds', 'is a print-only magazine', 'for experimental', 'music and art.', 'It is interested', 'in bold art,', 'fearless music', 'and the real', 'people behind it.', '', 'Independence has always been', 'our means', 'and our goal.'];
+    const X = [0, 2, 1, 3, 0, 2, 4, 1, 3, 0, 1, 5, 2];
+    const ln = (t, x) => t ? `<span class="ab2__l" style="--x:${x}em">${[...t].map(w).join('')}</span>` : '<span class="ab2__l">&nbsp;</span>';
+    const C = [...(AB.team || []).map(t => [t.role, t.name || t]), ['Based in', 'Berlin and Bologna'], ['Published', 'Twice a year, since 2019'], ['Format', 'Print only, perfect bound'], ['Distribution UK', 'Public Knowledge Books'], ['Contact', 'info@20secondsmag.com']];
+    body = `<div class="ab2wrap"><div class="ab2">${L.map((t, i) => ln(t, X[i])).join('')}</div>
+      <div class="ab2 ab2--colo">${C.map(([r, n], i) => `<span class="ab2__l" style="--x:${[0, 3, 1, 4, 2, 0, 3, 1, 4, 2][i % 10]}em">${[...r].map(w).join('')}<b>${[...' ' + n].map(w).join('')}</b></span>`).join('')}</div></div><span class="abtype__caret"></span>`; }
+  if (abv === 'macchina') body = `<div class="abtype__txt">${typed.map(t => `<p>${[...t].map(w).join('')}</p>`).join('')}<span class="abtype__caret"></span></div>`;
+  if (abv === 'scala') body = `<div class="v-scala">${words.map((x, i) => `<span class="tc" style="--i:${(1 - i / (words.length - 1)).toFixed(3)}">${esc(x)}</span>`).join('')}</div>`;
+  if (abv === 'partitura') { const c = []; let k = 0; for (let i = 0; k < words.length; i++) { const h = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; c.push(h < .32 ? '<span></span>' : w(words[k++])); } body = `<div class="v-part">${c.join('')}</div>`; }
+  if (abv === 'disco') body = `<div class="v-disco">${typed.map((t, p) => { const ch = [...t + '   '], st = 360 / (typed[0].length + 3) * 30 / (30 - p * 7); return ch.map((x, i) => `<span class="tc" style="transform:rotate(${(i * st).toFixed(2)}deg) translateY(-${30 - p * 7}vmin)">${esc(x)}</span>`).join(''); }).join('')}</div>`;
+  if (abv === 'eco') { const out = [], per = 5, reps = Math.ceil(words.length / per); for (let r = 0; r < reps; r++) words.forEach((x, i) => out.push(Math.floor(i / per) === r ? w(x) : `<i>${esc(x)}</i>`)); body = `<div class="v-eco">${out.join(' ')}</div>`; }
+  if (abv === 'deriva') body = [0, 1, 2].map(k => `<div class="v-der" style="--k:${k}">${typed.map(t => `<p>${t.split(' ').map(w).join(' ')}</p>`).join('')}</div>`).join('');
+  const nav = !document.documentElement.classList.contains('prove') ? '' : `<nav class="abv">${ABV.map(([k, l]) => `<button data-abv="${k}"${k === abv ? ' class="on"' : ''}>${l}</button>`).join('')}</nav>`;
+  return `${nav}<section class="abtype abtype--${abv}" id="abType"><div class="abtype__in">${body}
+    <div class="abtype__sign"><span class="hand">${esc(sign)}</span></div></div></section>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.abv button'); if (!b) return;
+  if (b.dataset.abv) { abv = b.dataset.abv; lss('abv', abv); } else { lss('paper', document.documentElement.classList.toggle('paper') ? '1' : '0'); }
+  const y = scrollY; render(); scrollTo(0, y); });
+/* cerchio contributors: si compone con lo scroll (si scrive e ruota), a fine scroll si ferma nella posizione finale */
+(() => { let n = 0, R = 420, last = -1;
+  const tick = () => { const ring = document.getElementById('ring');
+    if (ring) { const box = ring.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < innerHeight) {
+        R = Math.max(220, Math.min(390, innerWidth * .32)); ring.style.height = (2 * R + 520) + 'px';
+        const p = Math.min(1, Math.max(0, (innerHeight * .85 - box.top) / (box.height * .75)));
+        if (p !== last) { last = p;
+          const it = ring._it || (ring._it = [...ring.querySelectorAll('.ring__n')].map(e => ({ e, a: +e.dataset.a, k: e.dataset.k, l: e.dataset.l, o: +e.dataset.o, w: e.offsetWidth })));
+          const cs = ring._cs || (ring._cs = ring.querySelectorAll('.tc')), m = Math.round(p * cs.length);
+          while (n < m) cs[n++].classList.add('on'); while (n > m) cs[--n].classList.remove('on');
+          const th = (1 - p) * -100;
+          for (const o of it) { if (o.l !== undefined) { const r = R + 4 - o.l * 17, a = -125 + o.o * 7.3 / r * 57.296;
+              o.e.style.transform = `rotate(${a + th}deg) translateX(${r}px) rotate(90deg) translateX(-50%)`; }
+            else o.e.style.transform = `rotate(${o.a + th}deg) translateX(${o.k === '1' ? R - 14 - o.w : R}px)`; } }
+      } }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); })();
+function render() {
+  const [r = '', a] = location.hash.replace(/^#\/?/, '').split('/');
+  // tra un episodio e l'altro della radio: cambia solo il dettaglio, la pagina resta ferma
+  if (r === 'radio' && route === 'radio' && $('.rdetail')) {
+    const tmp = document.createElement('div'); tmp.innerHTML = V.radio(a);
+    $('.rdetail').replaceWith($('.rdetail', tmp));
+    $$('.rcard').forEach(c => c.classList.toggle('on', c.getAttribute('href') === $('.rcard.on', tmp)?.getAttribute('href')));
+    $$('.ttable .tr').forEach((el, i) => { el.style.transitionDelay = (i % 13) * 70 + 'ms'; trIO.observe(el); });
+    setEpisode(+a || R[0].n); return; }
+  route = r;
+  app.innerHTML = (V[r] || V.home)(a);
+  app.classList.remove('page-in'); void app.offsetWidth; app.classList.add('page-in');
+  $$('.nav ul .nav__a, .tools a.nav__a').forEach(n => n.classList.toggle('on', n.getAttribute('href') === '#/' + r));
+  if (r === 'stockist') initMap(); else if (map) { map.remove(); map = null; }
+  scrollTo(0, 0); onScroll();
+  $$('.ttable .tr').forEach((el, i) => { el.style.transitionDelay = (i % 13) * 70 + 'ms'; trIO.observe(el); });
+  colMan = 0;   fitPdz(); document.fonts.ready.then(fitPdz);
+  if (r === 'radio') setEpisode(+a || R[0].n);
+  document.title = '20 Seconds' + (r ? ' ' + ({ archive: 'Magazines', store: 'Merch' }[r] || r[0].toUpperCase() + r.slice(1)) : '');
+}
+addEventListener('hashchange', render);
+
+/* nav: trasparente sulla home, nero su radio/label, si nasconde scendendo */
+let last = 0;
+// tracklist: le righe compaiono una alla volta quando entrano nello schermo
+const trIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); trIO.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+// rotella sopra la colonna dettagli: muove solo la colonna
+let colMan = 0;
+addEventListener('wheel', e => { const pr = e.target.closest && e.target.closest('.pdz__r'); if (!pr || pr.closest('.pdz--x')) return; e.preventDefault(); colMan += e.deltaY; onScroll(); }, { passive: false });
+// merch: filtri per categoria
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mk]'); if (!b) return;
+  const k = b.dataset.mk; $$('[data-mk]').forEach(x => x.classList.toggle('on', x === b));
+  $$('.mgrid > *').forEach(t => t.classList.toggle('mhide', k !== 'all' && t.dataset.k !== k)); });
+// merch: in hover le foto ambientate cambiano a scatti
+let hovT = null;
+document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('.mtile'); if (!t || t.classList.contains('hov')) return;
+  $$('.mtile.hov').forEach(x => x.classList.remove('hov')); clearInterval(hovT);
+  const L = t.dataset.hov.split('|'), im = $('.mtile__hov', t); let k = 0; im.src = L[0]; t.classList.add('hov');
+  hovT = setInterval(() => { k = (k + 1) % L.length; im.src = L[k]; }, 420);
+  const out = ev => { if (t.contains(ev.relatedTarget)) return; t.classList.remove('hov'); clearInterval(hovT); t.removeEventListener('mouseout', out); };
+  t.addEventListener('mouseout', out); });
+// movimento morbido: la fila insegue la posizione con un'inerzia leggera
+function pmoreLoop(hs) { hs._cur = hs._cur || 0;
+  const step = () => { const d = (hs._tgt || 0) + (hs._man || 0) - hs._cur; hs._cur += d * .06;
+    const n = +hs.dataset.n, kids = hs.children, setW = n && kids[n] ? kids[n].offsetLeft - kids[0].offsetLeft : 1;
+    const x = ((hs._cur % setW) + setW) % setW - setW; hs.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    hs._raf = Math.abs(d) > .3 && hs.isConnected ? requestAnimationFrame(step) : 0; };
+  hs._raf = requestAnimationFrame(step); }
+// trackpad o rotella orizzontale sopra la fila: la fa girare (all'infinito)
+addEventListener('wheel', e => { const w = e.target.closest && e.target.closest('.pmore .hscroll'); if (!w || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault(); const hs = w.firstElementChild; hs._man = (hs._man || 0) - e.deltaX; if (!hs._raf) pmoreLoop(hs); }, { passive: false });
+function onScroll() {
+  const y = scrollY, nav = $('#nav'), dark = route === 'radio' || route === 'label';
+  const st = $('.stack');
+  const px = $('.pdz');
+  // colonna dettagli: scorre più lenta delle foto e si ferma quando arriva in fondo; titolo fermo in alto
+  const pr = $('.pdz__r'), pi = $('.pdz__in');
+  if (pr && pi) { const max = Math.max(0, pi.scrollHeight - pr.clientHeight); colMan = Math.min(max - y * .2, Math.max(-y * .2, colMan));
+    pi.style.setProperty('--py', (-Math.min(max, Math.max(0, y * .2 + colMan))).toFixed(1) + 'px'); }
+
+  nav.classList.toggle('clear', (!route && !!st && y < st.offsetTop + st.offsetHeight - 64));
+  // A24: la schermata coperta sale piano e si scurisce
+  // archivio: scorrendo in verticale le copertine scivolano un po' in orizzontale
+  // in fondo al prodotto: parte solo quando la fila è ben dentro lo schermo e finisce a fine pagina
+  // in fondo al prodotto: parte piano e poi accelera fino a fine pagina (non scorre tutto, si continua a mano)
+  $$('.pmore .hscroll__track').forEach(hs => { const w = hs.parentElement, r = w.getBoundingClientRect(), maxY = document.documentElement.scrollHeight - innerHeight;
+    const a = Math.max(0, innerHeight - r.top); hs._tgt = -(a * a) / (innerHeight * 1.6); if (!hs._raf) pmoreLoop(hs); });
+  $$('.hscroll__track').forEach(hs => { if (hs.closest('.pmore')) return; const r = hs.parentElement.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+    hs.style.transform = `translateX(${(-p * Math.max(0, hs.scrollWidth - hs.parentElement.clientWidth) * .45).toFixed(1)}px)`; });
+  // schermate che entrano da destra e si sovrappongono (--q entrata, --p uscita)
+  // pellicola: il rullino resta fermo e poi scatta al fotogramma dopo
+  if (st && st.matches('.stack--f')) { const n = $$('.slide', st).length - 1, raw = Math.min(n, Math.max(0, (y - st.offsetTop) / innerHeight)),
+    seg = Math.min(n - 1, Math.floor(raw)), fr = Math.min(1, Math.max(0, (raw - seg - .3) / .4)), f = raw >= n ? n : seg + fr * fr * (3 - 2 * fr);
+    st.style.setProperty('--f', f.toFixed(4)); }
+  if (st && st.matches('.stack--h,.stack--p')) $$('.slide', st).forEach((sl, i) => { const k = v => Math.min(1, Math.max(0, v));
+    const q = i ? k((y - st.offsetTop - (i - 1) * innerHeight) / innerHeight) : 1, p = k((y - st.offsetTop - i * innerHeight) / innerHeight);
+    sl.style.setProperty('--q', q.toFixed(3)); sl.style.setProperty('--p', p.toFixed(3)); });
+  nav.classList.toggle('dark', dark);
+  nav.classList.remove('hide');
+  last = y;
+  const at = $('#abType');
+  if (at) { const r = at.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    const cs = at._cs || (at._cs = $$('.tc', at)), n = Math.round(Math.min(1, p / .82) * cs.length);
+    if (at._n !== n) { cs.forEach((c, i) => c.classList.toggle('on', i < n)); at._n = n;
+      const last = cs[Math.max(0, n - 1)], car = $('.abtype__caret', at); if (last && car) last.after(car); }
+    at.style.setProperty('--p', p.toFixed(3)); at.style.setProperty('--sig', Math.min(1, Math.max(0, (p - .84) / .14)).toFixed(3)); }
+}
+let tick = 0;
+addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; onScroll(); }); }, { passive: true });
+
+/* ---------- carrello ---------- */
+let cart = []; try { cart = JSON.parse(localStorage.getItem('20s-v3-cart') || '[]').filter(i => P(i.id)); } catch (e) {}
+const save = () => { try { localStorage.setItem('20s-v3-cart', JSON.stringify(cart)); } catch (e) {} renderCart(); };
+function renderCart() {
+  $('#cartN').textContent = cart.reduce((s, i) => s + i.q, 0);
+  $('#cartBody').innerHTML = cart.length ? cart.map(i => { const p = P(i.id); return `<div class="ci"><div class="cov__img${p.back ? ' has-back' : ''}">${cover(p)}${p.back ? `<img class="cov__back" src="${esc(p.back)}" alt="" loading="lazy">` : ''}</div>
+    <div>${esc(title(p))}<div class="qty mono" style="margin-top:8px"><button data-cq="${p.id}:-1">−</button>${i.q}<button data-cq="${p.id}:1">+</button></div></div><span>${money(p.price * i.q)}</span></div>`; }).join('') : '<p class="empty">empty ;(</p>';
+  const tot = cart.reduce((s, i) => s + P(i.id).price * i.q, 0);
+  $('#cartFoot').innerHTML = `<div style="display:flex;justify-content:space-between"><span class="cap">Subtotal</span><span>${money(tot)}</span></div>
+    <a class="fill" href="${cart.length ? 'mailto:' + S.config.email + '?subject=20%20Seconds%20order' : '#/store'}" ${cart.length ? '' : 'data-close'}><span>${cart.length ? 'Checkout' : 'Shop'}</span><span>→</span></a>`;
+}
+const open = id => { closeAll(); $(id).hidden = false; if (id === '#cart') { renderCart(); $('#scrim').hidden = false; } else { $('#q').focus(); search(''); } };
+function closeAll() { ['#cart', '#scrim', '#search'].forEach(s => $(s).hidden = true); }
+
+function search(q) {
+  q = q.trim().toLowerCase(); const hit = s => String(s || '').toLowerCase().includes(q);
+  if (!q) { $('#qRes').innerHTML = '<p class="cap mute">Try: archive, silence, berlin, vinyl, Melfi</p>'; return; }
+  const row = (h, a, b, c) => `<a href="${h}" data-close><span class="mono">${a}</span><span>${esc(b)}</span><span class="mute">${esc(c)}</span><span>→</span></a>`;
+  const out = [
+    ...S.products.filter(p => hit(title(p)) || hit((p.desc || []).join(' ')) || hit(JSON.stringify(p.featuring || ''))).map(p => row('#/product/' + p.id, esc(code(p)), title(p), p.type)),
+    ...events.filter(e => hit(e.title) || hit(e.cityLabel) || hit(e.venue)).map(e => row('#/event/' + e.id, fdate(e.date), e.title, e.cityLabel)),
+    ...R.filter(e => hit(e.h) || hit(e.f) || hit((e.t || []).join(' '))).map(e => row('#/radio/' + e.n, 'EP' + e.n, e.h, e.f))];
+  $('#qRes').innerHTML = out.length ? `<div class="rows">${out.join('')}</div>` : '<p class="empty">nothing ;(</p>';
+}
+$('#q').addEventListener('input', e => search(e.target.value));
+$('#ftSearch').addEventListener('submit', e => { e.preventDefault(); const v = $('#ftQ').value; open('#search'); $('#q').value = v; search(v); });
+
+/* ---------- interazioni ---------- */
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-close],[data-add],[data-q],[data-qs],[data-cq],[data-tab],[data-shop],#searchBtn,#cartBtn'); if (!t) return;
+  const d = t.dataset;
+  if (t.id === 'searchBtn') return open('#search');
+  if (t.id === 'cartBtn') return open('#cart');
+  if ('close' in d) return closeAll();
+  if (d.qs) { $('#qn').textContent = d.qs; $$('[data-qs]').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if (d.q) { const n = $('#qn'); n.textContent = Math.max(1, +n.textContent + +d.q); return; }
+  if (d.add) { const q = +($('#qn') || {}).textContent || 1, it = cart.find(i => i.id === d.add); it ? it.q += q : cart.push({ id: d.add, q }); save(); return open('#cart'); }
+  if (d.cq) { const [id, k] = d.cq.split(':'), it = cart.find(i => i.id === id); it.q += +k; if (it.q < 1) cart = cart.filter(i => i !== it); return save(); }
+  if (d.tab) { app.innerHTML = V.store(d.tab); inkAll(); return; }
+  if (d.shop) return setShop(d.shop, true);
+});
+document.addEventListener('keydown', e => e.key === 'Escape' && closeAll());
+// store: il prodotto grande a sinistra segue il mouse
+document.addEventListener('mouseover', ev => { const c = ev.target.closest('.card[data-big]'); if (!c) return; const s = c.closest('.split'); if (!s) return;
+  const im = $('[data-bigimg]', s); if (im && c.dataset.big && im.getAttribute('src') !== c.dataset.big) im.src = c.dataset.big; $('[data-bigcap]', s).textContent = c.dataset.cap; });
+// eventi: l'immagine segue il cursore
+document.addEventListener('mousemove', ev => { const r = ev.target.closest('.erow'); if (!r) return; const pk = $('.peek', r); if (pk) { pk.style.left = ev.clientX + 24 + 'px'; pk.style.top = ev.clientY - 90 + 'px'; } });
+
+const inkAll = () => {};
+setInterval(() => { const f = $$('.hero__frames img'); if (!f.length) return; const i = f.findIndex(x => x.classList.contains('on')); f[i].classList.remove('on'); f[(i + 1) % f.length].classList.add('on'); }, 110);
+// apertura: ogni schermata dura 20 secondi, poi entra la successiva da destra
+const SLIDE_MS = 20000; let slideI = 0, slideT0 = performance.now();
+const showSlide = i => { const sl = $$('.stack--t .slide'); if (!sl.length) return; slideI = (i + sl.length) % sl.length; slideT0 = performance.now();
+  sl.forEach((s, j) => { s.classList.toggle('on', j === slideI); s.classList.toggle('past', j < slideI); }); };
+setInterval(() => { const st = $('.stack--t'); if (!st) return;
+  if (!$('.slide.on', st)) showSlide(0);
+  const t = performance.now() - slideT0; if (t >= SLIDE_MS) return showSlide(slideI + 1);
+  $('.timer__n', st).textContent = '00:' + String(Math.ceil((SLIDE_MS - t) / 1000)).padStart(2, '0');
+  $$('.timer__b', st).forEach((b, j) => b.style.setProperty('--t', j < slideI ? 1 : j === slideI ? (t / SLIDE_MS).toFixed(4) : 0)); }, 100);
+document.addEventListener('click', e => { const b = e.target.closest('.timer__b'); if (b) { e.preventDefault(); showSlide(+b.dataset.slide); } });
+// barra radio fissa in basso, come il menu ma sotto
+(() => { const e = R[0], bar = document.createElement('div'); bar.className = 'rbar'; bar.id = 'rbar';
+  bar.innerHTML = `<div class="wave" data-wave><button class="rbar__ep" data-play title="Play / pause">Ep.${e.n}</button>
+    <div class="wave__bars">${waveDense(e.n)}<div class="wave__on">${waveDense(e.n)}</div><i class="wave__line"></i></div></div>
+    <button class="rbar__x" aria-label="Close radio" title="Close"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>`;
+  document.body.append(bar);
+  if (sessionStorage.getItem('rbarClosed')) { bar.classList.add('closed'); document.body.classList.add('rbar-closed'); }
+  bar.querySelector('.rbar__x').addEventListener('click', ev => { ev.stopPropagation(); bar.classList.add('closed'); document.body.classList.add('rbar-closed');
+    sessionStorage.setItem('rbarClosed', '1'); RP.asked = true; if (RP.w) RP.w.pause(); }); })();
+// radio in sottofondo: lettore SoundCloud nascosto, parte al primo clic o tasto sul sito
+const RP = { w: null, pos: 0, dur: 1, paused: true, asked: false };
+(() => { const f = document.createElement('iframe'); f.id = 'radioFrame'; f.allow = 'autoplay'; f.title = 'Radio';
+  f.style.cssText = 'position:fixed;width:1px;height:1px;left:-10px;bottom:0;border:0;opacity:0;pointer-events:none';
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/20-seconds/' + R[0].u) + '&auto_play=false&visual=false';
+  document.body.append(f);
+  const sc = document.createElement('script'); sc.src = 'https://w.soundcloud.com/player/api.js';
+  sc.onload = () => { RP.w = window.SC.Widget(f); RP.w.bind(window.SC.Widget.Events.READY, () => { RP.w.getDuration(d => RP.dur = d || 1); if (RP.asked) RP.w.play(); }); };
+  document.head.append(sc); })();
+let curEp = R[0].n, wantPlay = false;
+// clic su un episodio della lista: riapre la barra e fa partire quell'episodio
+document.addEventListener('click', e => { const c = e.target.closest('.rcard'); if (!c) return;
+  const bar = $('#rbar'); bar.classList.remove('closed'); document.body.classList.remove('rbar-closed'); sessionStorage.removeItem('rbarClosed');
+  wantPlay = true; if (+c.getAttribute('href').split('/').pop() === curEp) radioPlay(); });
+function setEpisode(n) { const e = R.find(x => x.n === n) || R[0]; if (e.n === curEp) return; curEp = e.n;
+  const b = $('#rbar'); if (b) { $('.rbar__ep', b).textContent = 'Ep.' + e.n; $$('.wave__bars svg', b).forEach(sv => sv.outerHTML = waveDense(e.n)); }
+  if (!RP.w) return; RP.w.isPaused(p => { const go = !p || wantPlay; wantPlay = false; RP.w.load('https://soundcloud.com/20-seconds/' + e.u, { auto_play: go, visual: false });
+    RP.w.bind(window.SC.Widget.Events.READY, () => { RP.w.getDuration(d => RP.dur = d || 1); if (go) radioPlay(); }); }); }
+const radioPlay = () => { RP.asked = true; if (RP.w) RP.w.play(); };
+const startOnce = e => { if (e.target.closest('[data-play],[data-wave],.rbar__x') || sessionStorage.getItem('rbarClosed')) return; radioPlay(); removeEventListener('pointerdown', startOnce); removeEventListener('keydown', startOnce); };
+addEventListener('pointerdown', startOnce); addEventListener('keydown', startOnce);
+document.addEventListener('click', e => { const w = e.target.closest('[data-wave]'); if (!w || e.target.closest('a')) return; e.preventDefault(); e.stopPropagation();
+  if (!RP.w) return radioPlay();
+  if (e.target.closest('[data-play]')) return RP.w.isPaused(p => p ? radioPlay() : RP.w.pause());
+  const r = $('.wave__bars', w).getBoundingClientRect(), k = (e.clientX - r.left) / r.width; if (k >= 0 && k <= 1) { RP.w.seekTo(k * RP.dur); radioPlay(); } }, true);
+const mmss = ms => { const t = Math.floor(ms / 1000); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+setInterval(() => { if (!RP.w) return; RP.w.getPosition(p => RP.pos = p); RP.w.isPaused(p => RP.paused = p);
+  $$('.rcard').forEach(c => c.classList.toggle('play', !RP.paused && c.getAttribute('href') === '#/radio/' + curEp));
+  $$('[data-wave]').forEach(w => { w.style.setProperty('--w', (100 * RP.pos / RP.dur).toFixed(2) + '%'); w.classList.toggle('playing', !RP.paused);
+    const t = $('.wave__t', w), b = $('.wave__btn', w); if (t) t.textContent = mmss(RP.pos) + ' / ' + mmss(RP.dur); if (b) b.textContent = RP.paused ? 'Play' : 'Pause'; }); }, 250);
+renderCart(); render();
+
+// quando la barra radio si chiude o si riapre, la pagina si riadatta
+new MutationObserver(() => { try { fitPdz(); } catch (e) {} dispatchEvent(new Event('scroll')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+// contributors: il mouse e' "allergico" al testo. Spinge le parole in orizzontale,
+// ogni parola resta intera (nome e cognome si possono separare), gli spazi possono solo allargarsi.
+(() => {
+  const R = 70, S = 55, H = 48; let mx = -1e4, my = -1e4, on = false, run = false, L = [], W = [], N = [], RW = [], LN = [];
+  const measure = () => {
+    L = []; W = []; N = []; RW = []; LN = [];
+    document.querySelectorAll('.flag__row').forEach(rowEl => { const row = []; RW.push(row);
+    rowEl.querySelectorAll('.fnm').forEach(ne => {
+      const name = { ls: [] }; N.push(name);
+      ne.querySelectorAll('.fw').forEach(we => {
+        const word = { ls: [] }; W.push(word);
+        we.querySelectorAll('.fl').forEach(el => {
+          el.style.transform = ''; const r = el.getBoundingClientRect();
+          const l = { el, x: (r.left + r.right) / 2 + scrollX, x0: r.left + scrollX, x1: r.right + scrollX, y: (r.top + r.bottom) / 2 + scrollY, t: 0, c: 0, word, name };
+          L.push(l); word.ls.push(l); name.ls.push(l); row.push(l);
+        });
+      });
+    });
+    row.sort((a, b) => a.x - b.x);
+    row.forEach((l, i) => { const p = row[i - 1]; l.w = !p || p.name !== l.name ? 1 : 0; });
+    }); 
+    LN = []; const byY = new Map();
+    W.forEach(n => { if (!n.ls.length) return; n.cx = n.ls.reduce((a, l) => a + l.x, 0) / n.ls.length; n.x0 = Math.min(...n.ls.map(l => l.x0)); n.x1 = Math.max(...n.ls.map(l => l.x1)); n.y = n.ls[0].y; n.t = 0;
+      const key = Math.round(n.y / 6); if (!byY.has(key)) byY.set(key, { y: n.y, ns: [] }); byY.get(key).ns.push(n); });
+    byY.forEach(v => { v.ns.sort((a, b) => a.cx - b.cx); LN.push(v); });
+  };
+  const step = () => {
+    // ogni parola si muove intera; il buco si apre solo tra una parola e l'altra
+    for (const line of LN) {
+      const vy = on ? Math.exp(-(((line.y - my) / 80) ** 2)) : 0;
+      const f = x => (x < mx ? -1 : 1) * (H + S * (1 - Math.exp(-Math.abs(x - mx) / R))) * vy;
+      const ns = line.ns; let k = ns.findIndex(n => n.cx >= mx); if (k < 0) k = ns.length;
+      for (let i = k; i < ns.length; i++) ns[i].t = vy < .01 ? 0 : i === k ? f(ns[i].x0) : ns[i - 1].t + f(ns[i].x0) - f(ns[i - 1].x0);
+      for (let i = k - 1; i >= 0; i--) ns[i].t = vy < .01 ? 0 : i === k - 1 ? f(ns[i].x1) : ns[i + 1].t - (f(ns[i + 1].x1) - f(ns[i].x1));
+      ns.forEach(n => n.ls.forEach(l => { l.t = n.t; }));
+    }
+    let moving = false;
+    for (const l of L) {
+      l.c += (l.t - l.c) * .12; if (Math.abs(l.t - l.c) > .15) moving = true;
+      l.el.style.transform = Math.abs(l.c) < .05 ? '' : `translateX(${l.c.toFixed(1)}px)`;
+    }
+    if (moving || on) requestAnimationFrame(step); else run = false;
+  };
+  const go = () => { if (!run) { run = true; requestAnimationFrame(step); } };
+  document.addEventListener('mousemove', e => {
+    const f = e.target.closest && e.target.closest('.flag');
+    if (f) { if (!L.length || !L[0].el.isConnected) measure(); on = true; mx = e.pageX; my = e.pageY; go(); }
+    else if (on) { on = false; go(); }
+  });
+  addEventListener('resize', () => { L = []; });
+})();
+})();

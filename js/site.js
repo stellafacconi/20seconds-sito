@@ -170,12 +170,17 @@ const MERCH = (() => { const P_ = id => S.products.find(p => p.id === id) || {};
 const mtile = m => `<a class="mcard mtile" data-k="${m.kind}" href="${m.id ? `#/product/${m.id}` : '#/store'}" data-hov="${m.hov.join('|')}">
   <div class="mcard__img">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy">` : `<span class="mtile__ph">${esc(m.kind)}<br>photo soon</span>`}<img class="mtile__hov" alt="" loading="lazy"></div>
   <div class="mcard__t"><span>${esc(m.name)}</span><span>Soon</span></div></a>`;
-const MK = [['all', 'All'], ['T-shirt', 'T-shirts'], ['Hoodie', 'Hoodies'], ['Cap', 'Caps'], ['Tote bag', 'Tote bags'], ['Scarf', 'Scarves']];
-V.store = () => `<div class="pagehead"><h1>Merch</h1></div>
+const MK = [['all', 'All'], ['Magazine', 'Magazines'], ['T-shirt', 'T-shirts'], ['Hoodie', 'Hoodies'], ['Cap', 'Caps'], ['Tote bag', 'Tote bags'], ['Scarf', 'Scarves']];
+V.store = () => `<div class="pagehead"><h1>Store</h1></div>
   <div class="tabs mtabs">${MK.map(([k, l], i) => `<button data-mk="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div>
   <section class="mod"><div class="shopgrid mgrid">${mgrid()}</div></section>`;
 // foto ambientate e video mescolati alla griglia dei prodotti (posizioni fisse ma sparse)
-function mgrid() { const t = MERCH.map(mtile);
+// store unico: i magazine (dal piu' recente) si alternano al merch, uno ogni tre
+const magTile = p => `<a class="mcard mtile mtile--mag" data-k="Magazine" href="#/product/${p.id}" data-hov="${esc(p.back || pimg(p))}">
+  <div class="mcard__img">${cover(p)}<img class="mtile__hov" alt="" loading="lazy"></div>
+  <div class="mcard__t"><span>${esc(title(p) || pname(p))}</span>${p.price == null ? '<span class="soon">Soon</span>' : `<span>${money(p.price)}</span>`}</div></a>`;
+function mgrid() { const m = MERCH.map(mtile), g = issues.map(magTile), t = [];
+  while (m.length || g.length) { if (g.length) t.push(g.shift()); t.push(...m.splice(0, 2)); }
   const ed = (src, cls = '', k = '') => `<div class="medit ${cls}" data-k="${k}">${/\.mp4$/.test(src) ? `<video src="${src}" autoplay muted loop playsinline></video>` : `<img src="${src}" alt="" loading="lazy">`}</div>`;
   const ins = [[2, ed(RF('tee-a'), 'medit--tall', 'T-shirt')], [5, ed('assets/img/merch/ref/video.mp4', 'medit--big', 'T-shirt')], [11, ed(RF('tote'), 'medit--wide', 'Tote bag')], [15, ed(RF('tee-b'), 'medit--tall', 'T-shirt')], [18, ed(RF('scarf'), 'medit--big', 'Scarf')]];
   ins.reverse().forEach(([k, h]) => t.splice(Math.min(k, t.length), 0, h)); return t.join(''); }
@@ -292,11 +297,10 @@ V.about = () => {
   const A = S.about || {};
   const lines = ['20 Seconds is a', 'print-only <i>magazine</i>', 'for experimental', 'music and art.', 'Twice a year,', 'no filler, <i>no ads,</i>', 'only people.'];
   const words = lines.map(l => `<span class="ab-line">${l.split(' ').map(w => `<span class="ab-w">${w}</span>`).join(' ')}</span>`).join('');
-  const names = [...new Set([...(window.CREDITS || []), ...S.products.filter(p => p.type === 'magazines').flatMap(p => (p.featuring || []).map(f => Array.isArray(f) ? f[0] : f))]
-    .map(n => String(n || '').trim()).filter(n => n && n.length < 40 && !/announced/i.test(n)))]
+  const names = [...new Set([...(window.CREDITS || []), ...S.products.filter(p => p.type === 'magazines').sort((a, b) => (parseInt(String(a.id).replace(/\D/g, '')) || 0) - (parseInt(String(b.id).replace(/\D/g, '')) || 0)).flatMap(p => (p.featuring || []).map(f => Array.isArray(f) ? f[0] : f))]
+    .flatMap(n => String(n || '').split(/\s+(?:and|&)\s+|\//i)).map(n => n.trim()).filter(n => n && n.length < 40 && !/announced/i.test(n)))]
     .filter((n, i, a) => a.findIndex(m => m.toLowerCase().replace(/\s+/g, ' ') === n.toLowerCase().replace(/\s+/g, ' ')) === i);
   // ordine alfabetico
-  names.sort((a, b) => a.replace(/^[^\p{L}\d]+/u, '').localeCompare(b.replace(/^[^\p{L}\d]+/u, ''), 'en', { sensitivity: 'base' }));
   // ogni tanto un nome da solo, quasi al centro della pagina
   const rows = []; for (let i = 0, k = 0; i < names.length; k++) {
     const h = Math.sin(k * 78.233) * 43758.5453 % 1;
@@ -322,19 +326,16 @@ V.about = () => {
     meso.push(`<div class="meso__l"><span>${esc(line.slice(0, off).toLowerCase())}</span><b>${L}</b><span>${esc(line.slice(off + 1).toLowerCase())}</span></div>`);
     if (k >= ws.length) break;
   }
+  const issOf = n => { const o = new Set((window.CREDIT_ISSUES || {})[n] || []);
+    S.products.filter(p => p.type === 'magazines').forEach(p => { const k = parseInt(String(p.id).replace(/\D/g, '')); if ((p.featuring || []).some(f => (Array.isArray(f) ? f[0] : f) === n)) o.add(k); });
+    return [...o].filter(Boolean).sort((a, b) => a - b); };
   const team = (A.team || []).map(t => `<div><dt>${esc(t.role || '')}</dt><dd>${nm(t.name || t)}</dd></div>`).join('');
-  const typed = [A.intro || '', ...(A.paragraphs || []), ...(A.manifesto || [])].map(t => smart(t).replace(/\s*[—–]\s*/g, ', ')).filter(Boolean);
-  const chars = typed.map(t => `<p>${[...t].map(c => `<span class="tc">${esc(c)}</span>`).join('')}</p>`).join('');
-  return `<section class="abtype" id="abType"><div class="abtype__in"><div class="abtype__txt">${chars}<span class="abtype__caret"></span></div>
-    <div class="abtype__sign"><span class="hand">${esc(A.manifestoSign || 'Daniel Melfi')}</span></div></div></section>
-  <section class="ab-colo" style="border-top:2px solid var(--ink)"><div class="k cap">Colophon</div>
-    <dl class="colo">${team}
-      <div><dt>Based in</dt><dd>${nm('Berlin')} &amp; ${nm('Bologna')}</dd></div><div><dt>Published</dt><dd>${dt('Twice a year, since 2019')}</dd></div>
-      <div><dt>Format</dt><dd>Print only, perfect bound</dd></div><div><dt>Distribution UK</dt><dd>${nm('Public Knowledge Books')}</dd></div>
-      <div><dt>Contact</dt><dd><a class="go" href="mailto:info@20secondsmag.com">info@20secondsmag.com</a></dd></div></dl></section>
-  <section class="mod"><div class="strip">${[...issues].reverse().map(p => `<a href="#/product/${p.id}"><div class="cov__img${p.back ? ' has-back' : ''}">${cover(p)}${p.back ? `<img class="cov__back" src="${esc(p.back)}" alt="" loading="lazy">` : ''}</div><span class="mono">${p.issue}</span></a>`).join('')}</div></section>
-  <section class="flag">${head('Contributors', `<span class="cap">${names.length}</span>`)}
-    ${rows.map((r, i) => `${i === Math.floor(rows.length / 2) ? '<div class="flag__amp">&amp;</div>' : ''}${r[1] === null ? `<div class="flag__row flag__row--solo" style="--sx:${r[2]}px"><span class="fnm s1">${spl(r[0])}</span></div>` : `<div class="flag__row"><div class="fs">${r[0].map((n, j) => `<span class="fnm ${st(i + j * 3)}">${spl(n)}</span>`).join(' ')}</div><div class="fs">${r[1].map((n, j) => `<span class="fnm ${st(i + j * 3 + 5)}">${spl(n)}</span>`).join(' ')}</div></div>`}`).join('')}</section>`;
+  const typed = [A.intro || '', (A.manifesto || []).find(t => /^Independence/.test(t)) || ''].map(t => smart(t).replace(/\s*[—–]\s*/g, ', ')).filter(Boolean);
+  return `${abText(typed, A.manifestoSign || 'Daniel Melfi', Object.assign({}, A, { _wheel: cv === 'flusso' ? flusso(names) : cv === 'velo' ? velo(names) : cv === 'fine' ? flussoFine(names, issOf) : cv === 'disco' ? '' : ['onda', 'seguito'].includes(cv) ? '' : wheelDuo(names), _cvc: 'abtype--cv-' + cv, _n: cv === 'fine' ? names.length : 0 }))}
+
+
+
+  ${cv === 'onda' ? wave(names) : cv === 'seguito' ? seguito(names) : cv === 'disco' ? `<section class="dsc" id="cdisc"><div class="dsc__pin">${discoNames(names)}</div></section>` : ''}`;
 };
 
 V.stockist = () => `<div class="stock"><div id="map"></div><div class="shops">${Object.entries(S.stockists).map(([k, c]) =>
@@ -395,6 +396,295 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 function fitPdz() { const t = $('.pdz--x .pdz__txt.clamp'), mb = $('.pdz__more'); if (t && mb) mb.hidden = t.scrollHeight <= t.clientHeight + 2;
   const h = $('.pdz__hero'), hd = $('.pdz__head'), f = $('.pdz__first'); if (!h || !hd || !f || $('.pdz--x')) return; f.style.minHeight = (h.offsetHeight - hd.offsetHeight) + 'px'; }
 addEventListener('resize', fitPdz);
+/* ABOUT, versioni del testo (nomi per richiamarle): macchina, scala, partitura, disco, eco, deriva. "Carta" = fondo carta su tutto il sito */
+const ABV = [['colonna', 'Colonna'], ['macchina', 'Macchina'], ['scala', 'Scala'], ['partitura', 'Partitura'], ['disco', 'Disco'], ['eco', 'Eco'], ['deriva', 'Deriva']];
+const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lss = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let abv = 'colonna', cv = (document.documentElement.classList.contains('prove') && lsg('cv')) || 'fine';
+function abText(typed, sign, AB = {}) {
+  const words = typed.join(' ').split(/\s+/), w = x => `<span class="tc">${esc(x)}</span>`;
+  let body = '';
+  if (abv === 'colonna') {
+    const L = ['20 Seconds', 'is a print-only magazine', 'for experimental', 'music and art.', 'It is interested', 'in bold art,', 'fearless music', 'and the real', 'people behind it.', '', 'Independence has always been', 'our means', 'and our goal.'];
+    const X = [0, 2, 1, 3, 0, 2, 4, 1, 3, 0, 1, 5, 2];
+    const ln = (t, x) => t ? `<span class="ab2__l" style="--x:${x}em">${[...t].map(w).join('')}</span>` : '<span class="ab2__l">&nbsp;</span>';
+    const C = [...(AB.team || []).map(t => [t.role, t.name || t]), ['Based in', 'Berlin and Bologna'], ['Published', 'Twice a year, since 2019'], ['Format', 'Print only, perfect bound'], ['Distribution UK', 'Public Knowledge Books'], ['Submissions, press', 'info@20secondsmag.com'], ['Stockists', 'info@20secondsmag.com']];
+    const sh = Object.values(S.stockists || {}).reduce((t, c) => t + c.shops.length, 0), M = AB._n ? ['Every issue starts', 'from a single word', 'and listens to it', 'until it becomes a book.', '', ['9 issues,', 'the 10th on its way'], [String(AB._n), 'contributors'], [String(sh), 'stockists, two cities']] : [];
+    const colo = C.map(([r, n], i) => `<span class="ab2__l" style="--x:${[0, 3, 1, 4, 2, 0, 3, 1, 4, 2][i % 10]}em">${[...r].map(w).join('')}<b>${[...' ' + n].map(w).join('')}</b></span>`).join('');
+    const meta = M.map((m, i) => Array.isArray(m) ? `<span class="ab2__l" style="--x:${[1, 3, 0, 2, 4][i % 5]}em">${[...m[0]].map(w).join('')}<b>${[...(m[0] ? ' ' : '') + m[1]].map(w).join('')}</b></span>` : ln(m, [2, 0, 3, 1, 0][i % 5])).join('');
+    // colonna centrale sfalsata: intro, firma, colophon mezzo sotto a destra, metodo a sinistra, ringraziamento a destra
+    if (AB._n) body = `<div class="ab2wrap ab2wrap--col"><div class="ab2 ab2--intro">${L.map((t, i) => ln(t, X[i])).join('')}</div><div class="abtype__sign"><span class="hand">${esc(sign)}</span></div>
+      <div class="ab2 ab2--colo"><span class="ab2__l ab2__h">${[...'Colophon'].map(w).join('')}</span>${colo}</div><div class="ab2 ab2--meta">${meta}</div>
+      <div class="ab2 ab2--thx"><span class="ab2__l"><b>${[...'Made possible thanks to'].map(w).join('')}</b></span></div></div><span class="abtype__caret"></span>`;
+    else body = `<div class="ab2wrap"><div class="ab2">${L.map((t, i) => ln(t, X[i])).join('')}</div>
+      <div class="ab2 ab2--colo">${C.map(([r, n], i) => `<span class="ab2__l" style="--x:${[0, 3, 1, 4, 2, 0, 3, 1, 4, 2][i % 10]}em">${[...r].map(w).join('')}<b>${[...' ' + n].map(w).join('')}</b></span>`).join('')}</div>${M.length ? `<div class="ab2 ab2--meta">${M.map((m, i) => Array.isArray(m) ? `<span class="ab2__l" style="--x:${[1, 3, 0, 2, 4][i % 5]}em">${[...m[0]].map(w).join('')}<b>${[...(m[0] ? ' ' : '') + m[1]].map(w).join('')}</b></span>` : ln(m, [2, 0, 3, 1, 0][i % 5])).join('')}</div>` : ''}</div><span class="abtype__caret"></span>`; }
+  if (abv === 'macchina') body = `<div class="abtype__txt">${typed.map(t => `<p>${[...t].map(w).join('')}</p>`).join('')}<span class="abtype__caret"></span></div>`;
+  if (abv === 'scala') body = `<div class="v-scala">${words.map((x, i) => `<span class="tc" style="--i:${(1 - i / (words.length - 1)).toFixed(3)}">${esc(x)}</span>`).join('')}</div>`;
+  if (abv === 'partitura') { const c = []; let k = 0; for (let i = 0; k < words.length; i++) { const h = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; c.push(h < .32 ? '<span></span>' : w(words[k++])); } body = `<div class="v-part">${c.join('')}</div>`; }
+  if (abv === 'disco') body = `<div class="v-disco">${typed.map((t, p) => { const ch = [...t + '   '], st = 360 / (typed[0].length + 3) * 30 / (30 - p * 7); return ch.map((x, i) => `<span class="tc" style="transform:rotate(${(i * st).toFixed(2)}deg) translateY(-${30 - p * 7}vmin)">${esc(x)}</span>`).join(''); }).join('')}</div>`;
+  if (abv === 'eco') { const out = [], per = 5, reps = Math.ceil(words.length / per); for (let r = 0; r < reps; r++) words.forEach((x, i) => out.push(Math.floor(i / per) === r ? w(x) : `<i>${esc(x)}</i>`)); body = `<div class="v-eco">${out.join(' ')}</div>`; }
+  if (abv === 'deriva') body = [0, 1, 2].map(k => `<div class="v-der" style="--k:${k}">${typed.map(t => `<p>${t.split(' ').map(w).join(' ')}</p>`).join('')}</div>`).join('');
+  const nav = !document.documentElement.classList.contains('prove') ? '' : `<nav class="abv">${[['raggi', 'Raggi'], ['flusso', 'Flusso'], ['fine', 'Flusso fine'], ['velo', 'Velo'], ['disco', 'Disco'], ['seguito', 'Seguito']].map(([k, l]) => `<button data-cv="${k}"${k === cv ? ' class="on"' : ''}>${l}</button>`).join('')}</nav>`;
+  return `${nav}<section class="abtype abtype--${abv} ${AB._cvc || ''}" id="abType"><div class="abtype__in">${body}
+    ${AB._n ? '' : `<div class="abtype__sign"><span class="hand">${esc(sign)}</span></div>`}${AB._wheel || ''}</div></section>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.abv button'); if (!b) return;
+  if (b.dataset.cv) { cv = b.dataset.cv; lss('cv', cv); }
+  const y = scrollY; render(); scrollTo(0, y); });
+/* ruota dei contributors (due ruote in fila): nomi a raggio su due anelli, i nomi lunghi vanno su due righe */
+function wheelS(list, T) {
+  const G = 84, C = -125, two = n => { if (n.length <= 20) return [n]; const m = n.length / 2; let k = -1; [...n].forEach((c, i) => { if (c === ' ' && (k < 0 || Math.abs(i - m) < Math.abs(k - m))) k = i; }); return k < 0 ? [n] : [n.slice(0, k), n.slice(k + 1)]; };
+  const ring = (L, k) => L.map((n, i) => `<span class="ring__n" data-k="${k}" data-a="${(C + G / 2 + i * (360 - G) / L.length).toFixed(3)}">${two(n).map(l => [...l].map(x => `<span class="tc">${esc(x)}</span>`).join('')).join('<br>')}</span>`).join('');
+  const inn = [], out = []; list.forEach(n => (n.length <= 16 && inn.length < list.length * .4 ? inn : out).push(n));
+  return `<section class="ring"><div class="ring__pin"><div class="ring__in">${T.map((t, l) => [...t].map((x, i) => `<span class="ring__n ring__ch tc" data-l="${T.length - 1 - l}" data-o="${(i - (t.length - 1) / 2).toFixed(1)}">${esc(x)}</span>`).join('')).join('')}${ring(out, 0)}${ring(inn, 1)}</div></div></section>`;
+}
+/* contributors: una ruota al centro (titolo in alto, nomi a raggio che si scrivono da sopra verso i due lati)
+   + due archi ai lati, sinistra e destra, che continuano i nomi. Tutto sta nello schermo e la pagina si ferma finche' non e' scritto */
+function wheelOne(names) {
+  const R = 170, R2 = 345, GAP = 60, two = n => { if (n.length <= 20) return [n]; const m = n.length / 2; let k = -1; [...n].forEach((c, i) => { if (c === ' ' && (k < 0 || Math.abs(i - m) < Math.abs(k - m))) k = i; }); return k < 0 ? [n] : [n.slice(0, k), n.slice(k + 1)]; };
+  const T = ['Contributors,', 'issues one to nine.', 'Writers, photographers,', 'translators, artists', 'and musicians.', `${names.length} names.`];
+  const chs = l => [...l].map(x => `<span class="tc">${esc(x)}</span>`).join('');
+  const span = (n, a, r, d, g) => `<span class="ring__n" data-a="${a.toFixed(2)}" data-r="${r}" data-d="${d}" data-g="${g}">${two(n).map(chs).join('<br>')}</span>`;
+  // posti dall'alto verso il basso, alternando destra e sinistra
+  const alt = c => Array.from({ length: c }, (_, i) => { const k = Math.floor(i / 2) + .5, s = i % 2 ? -1 : 1; return -90 + s * (GAP / 2 + k * (180 - GAP / 2) / Math.ceil(c / 2)); });
+  const cOut = 77, inner = names.filter(n => n.length <= 12).slice(0, 34), rest = names.filter(n => !inner.includes(n));
+  const out = rest.slice(0, cOut), arcs = rest.slice(cOut);
+  let h = '';
+  h += T.map((t, l) => [...t].map((x, i) => `<span class="ring__n ring__ch tc" data-l="${T.length - 1 - l}" data-o="${(i - (t.length - 1) / 2).toFixed(1)}">${esc(x)}</span>`).join('')).join('');
+  const aOut = alt(out.length); h += out.map((n, i) => span(n, aOut[i], R, 'o', 1)).join('');
+  const aIn = alt(inner.length); h += inner.map((n, i) => span(n, aIn[i], R - 14, 'i', 1)).join('');
+  const half = Math.ceil(arcs.length / 2); h += arcs.map((n, i) => { const j = Math.floor(i / 2), m = i % 2 ? arcs.length - half : half, a = -48 + (j + .5) * 96 / m; return span(n, i % 2 ? 180 - a : a, R2, 'o', 2); }).join('');
+  return `<section class="ring ring--one"><div class="ring__pin"><div class="ring__in" data-r1="${R}" data-r2="${R2}">${h}</div></div></section>`;
+}
+// scrive i caratteri delle prove: tocca solo quelli cambiati (il disco ne ha migliaia)
+function xvTick(xv, xp) {
+  if (xv.classList.contains('xv--disco')) return discoDraw(xv, xp);
+  const xc = xv._cs || (xv._cs = [...xv.querySelectorAll('.tc')]), xn = Math.round(xp * xc.length), o = xv._n || 0;
+  if (xn > o) for (let i = o; i < xn; i++) xc[i].classList.add('on'); else for (let i = xn; i < o; i++) xc[i].classList.remove('on');
+  xv._n = xn;
+  if (xv.classList.contains('xv--flusso') && !xv._placed && xv.offsetWidth) placeFlusso(xv);
+
+}
+// disco: i caratteri si aggiungono su un canvas fermo (solo i nuovi), la rotazione e' del canvas intero (css, leggera)
+function discoDraw(xv, xp) {
+  const c = xv.firstElementChild, W = xv.clientWidth, H = xv.clientHeight, R = +xv.dataset.r, dpr = Math.min(2, devicePixelRatio || 1);
+  const sc = Math.min(1, (H - 20) / (2 * R + 24), W / (2 * R + 24)), D = Math.round((2 * R + 24) * sc), n = Math.round(xp * DISC.length);
+  const ro = ((1 - xp) * -60).toFixed(1); if (xv._ro !== ro) { c.style.rotate = ro + 'deg'; xv._ro = ro; }
+  let g = c.getContext('2d');
+  if (xv._D !== D) { xv._D = D; c.width = c.height = D * dpr; c.style.width = c.style.height = D + 'px'; xv._n = 0; }
+  if (n === xv._n) return;
+  const set = () => { g.setTransform(dpr * sc, 0, 0, dpr * sc, D * dpr / 2, D * dpr / 2); g.font = `500 12px ${getComputedStyle(xv).fontFamily}`; g.fillStyle = getComputedStyle(xv).color; g.textAlign = 'center'; };
+  let from = xv._n || 0; if (n < from) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); from = 0; }
+  set();
+  for (let i = from; i < n; i++) { const [ch, th, r] = DISC[i], a = th + Math.PI / 2, co = Math.cos(a), si = Math.sin(a);
+    g.setTransform(dpr * sc * co, dpr * sc * si, -dpr * sc * si, dpr * sc * co, D * dpr / 2, D * dpr / 2); g.fillText(ch, 0, -r); }
+  xv._n = n;
+}
+// flusso: ogni blocco prova tante posizioni e tiene quella che si sovrappone meno ai testi e ai blocchi gia' messi
+function placeFlusso(xv) {
+  xv._placed = 1; const box = xv.getBoundingClientRect(), stage = xv.closest('.abtype__in'), rr = [];
+  const rel = r => ({ l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top });
+  stage.querySelectorAll('.ab2__l, .abtype__sign .hand').forEach(e => { const r = rel(e.getBoundingClientRect()); if (r.r > r.l) rr.push({ ...r, w: 3 }); });
+  const W = box.width, H = box.height, top = 70, bot = H - 60;
+  const ov = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  [...xv.querySelectorAll('.xb')].forEach((bl, k) => { let best = null;
+    for (let c = 0; c < 70; c++) { const x = 10 + hsh(k * 131 + c * 7.3) * (W - 20), y = top + hsh(k * 77 + c * 3.1 + 5) * (bot - top);
+      bl.style.left = x + 'px'; bl.style.top = y + 'px';
+      const sp = [...bl.children].map(e => rel(e.getBoundingClientRect())); let sc = 0;
+      for (const a of sp) { if (a.l < 0 || a.r > W || a.t < top - 10 || a.b > bot + 10) sc += 4000; for (const b of rr) sc += ov(a, b) * (b.w || 1); }
+      if (!best || sc < best.sc) best = { sc, x, y, sp }; if (sc === 0) break; }
+    bl.style.left = best.x + 'px'; bl.style.top = best.y + 'px'; best.sp.forEach(a => rr.push(a)); });
+}
+/* flusso fine: blocchi per issue (I1, I2...) su una griglia di 12 colonne e righe da 17px, tre direzioni (orizzontale, verticale, -30 gradi)
+   e una sola raggiera. Si scrivono uno dopo l'altro scorrendo, senza sovrapposizioni; alla fine resta il cursore */
+function flussoFine(names, issOf) {
+  const G = {}; names.forEach(n => { const k = (issOf(n)[0]) || 9; (G[k] = G[k] || []).push(n); });
+  const B = []; Object.keys(G).sort((a, b) => a - b).forEach(k => { const L = G[k]; for (let i = 0; i < L.length; i += 7) B.push({ k, L: L.slice(i, i + 7), first: i === 0 }); });
+  const big = B.findIndex((b, i) => i > 3 && b.L.length >= 7 && Math.max(...b.L.map(n => n.length)) <= 18);
+  const dirs = ['v', 'h', 'h', 'd', 'v', 'h', 'v', 'h', 'h', 'd', 'v', 'h'];
+  const lab = b => b.first ? `<span class="xl xl--k">${tcs('I' + b.k)}</span>` : '';
+  return `<div class="xv xv--fine">${B.map((b, i) => { let d = i === big ? 'f' : dirs[i % dirs.length]; if (d !== 'f' && Math.max(...b.L.map(n => n.length)) > 22) d = 'h';
+    if (d === 'f') return `<div class="xb xb--r xb--f" data-d="f">${b.first ? `<span class="xn xn--k">${tcs('I' + b.k)}</span>` : ''}${b.L.map((n, j) => `<span class="xn" style="transform:rotate(${(-150 + (j + .5) * 120 / b.L.length).toFixed(1)}deg) translate(46px,-50%)">${tcs(n)}</span>`).join('')}</div>`;
+    return `<div class="xb" data-d="${d}" style="rotate:${d === 'v' ? 90 : d === 'd' ? -30 : 0}deg">${lab(b)}${b.L.map(n => `<span class="xl">${tcs(n)}</span>`).join('')}</div>`; }).join('')}<span class="abtype__caret xcar"></span></div>`;
+}
+// tutto in una sola schermata ferma: i blocchi si incastrano intorno ai testi; se non ci stanno, la scena intera (testi compresi) si riduce
+function placeFine(xv) {
+  xv._placed = 1; const inn = xv.closest('.abtype__in'); inn.style.scale = ''; inn.style.width = ''; inn.style.height = ''; inn.style.top = ''; inn.style.paddingTop = '';
+  const avail = innerHeight - 56, top0 = 62, bl = [...xv.querySelectorAll('.xb')], N = bl.length, old = bl.map(e => [e.style.left, e.style.top]), fin = [];
+  xv.classList.add('xv--ms');
+  // la colonna dei testi (da 20 Seconds a Made possible thanks to) sta al centro dello schermo, in verticale
+  const col = inn.querySelector('.ab2wrap--col'); if (col) { const r = col.getBoundingClientRect(), d = (top0 + avail) / 2 - r.height / 2 - r.top; if (d > 0) inn.style.paddingTop = (parseFloat(getComputedStyle(inn).paddingTop) + d) + 'px'; }
+  let rrT = [];
+  const ov = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  const pass = (Wv, sw = .25, alt = 0, spread = 0) => { xv.style.width = Wv + 'px'; const box = xv.getBoundingClientRect(), W = Wv, cw = W / 48, rh = 13, rr = [];
+    const rel = r => ({ l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top });
+    inn.querySelectorAll('.ab2__l').forEach(e => { if (!e.textContent.trim()) return; const r = rel(e.getBoundingClientRect()); rr.push({ l: r.l - 8, t: r.t - 3, r: r.r + 8, b: r.b + 3 }); });
+    const sg = inn.querySelector('.abtype__sign .hand'); if (sg) { const r = rel(sg.getBoundingClientRect()); rr.push({ l: r.l - 12, t: r.t - 8, r: r.r + 20, b: r.b + 10 }); }
+    rrT = rr.slice(); let bot = Math.max(0, ...rr.map(r => r.b)), bad = 0;
+    const ordK = spread ? bl.map((e, k) => k).sort((a, b) => bl[b].textContent.length - bl[a].textContent.length) : bl.map((e, k) => k);
+    ordK.forEach(k => { const e = bl[k]; let best = null; const side = (k + alt) % 2, ty = top0 + (k + .5) / N * (avail - top0); e.style.left = '0px'; e.style.top = '0px'; const sp0 = [...e.children].map(c => rel(c.getBoundingClientRect()));
+      const bx = { l: Math.min(...sp0.map(q => q.l)), r: Math.max(...sp0.map(q => q.r)), t: Math.min(...sp0.map(q => q.t)), b: Math.max(...sp0.map(q => q.b)) };
+      for (let ry = 0; ry * rh < 2000; ry++) { const y = ry * rh; if (best && !spread && (bx.b + y) * 4 > best.sc) break; if (spread && bx.b + y > avail) break; if (spread && ry % 2) continue;
+        for (let cx = 0; cx <= 48; cx++) { const x = cx * cw + (e.dataset.d === 'v' ? 20 : 0);
+          if (bx.l + x < 8 || bx.r + x > W - 8 || bx.t + y < top0) continue;
+          const B = { l: bx.l + x - 4, r: bx.r + x + 4, t: bx.t + y - 2, b: bx.b + y + 2 }, near = rr.filter(q => ov(B, q) > 0); let sc = 0;
+          if (near.length) for (const q of sp0) { const a = { l: q.l + x - 4, r: q.r + x + 4, t: q.t + y - 2, b: q.b + y + 2 }; for (const o of near) sc += ov(a, o) * 1e4; }
+          if (spread) { if (sc > 0 || B.b > avail) continue; let dm = 1e9; for (const o of rr) { const dx = Math.max(0, o.l - B.r, B.l - o.r), dy = Math.max(0, o.t - B.b, B.t - o.b); const dd = dx * dx + dy * dy * 2.2; if (dd < dm) dm = dd; }
+            const de = Math.min(B.l - 8, W - 8 - B.r, B.t - top0, avail - B.b) * 2.4; sc = -Math.min(Math.sqrt(dm), de + 30); }
+          else sc += (bx.b + y) * 4 + (side ? (W - x) : x) * sw;
+          if (!best || sc < best.sc) best = { sc, x, y, sp: sp0.map(q => ({ l: q.l + x, r: q.r + x, t: q.t + y, b: q.b + y })) }; } }
+      if (!best) { best = { x: 0, y: bot, sp: sp0, sc: 1e9 }; bad = 1; } if (best.sc >= 1e4) bad = 1;
+      fin[k] = [best.x, best.y, best.sp]; best.sp.forEach(a => { rr.push(a); bot = Math.max(bot, a.b); }); });
+    return bot + 16 + bad * 1e5; };
+  const W0 = inn.getBoundingClientRect().width; let bv = null; const t0 = performance.now();
+  for (const [sw, alt, sp] of [[.25, 0], [.25, 1], [.6, 0], [.05, 0], [1.2, 1], [.6, 1]]) { const h = pass(W0, sw, alt, sp); const ok = h <= avail && fin.every(Boolean); if (!bv || (ok && !bv.ok) || (ok === bv.ok && h < bv.h && !bv.ok)) bv = { h, ok, fin: fin.slice() }; if (ok || performance.now() - t0 > 900) break; }
+  xv._h = bv.h; fin.splice(0, fin.length, ...bv.fin);
+  xv.style.width = W0 + 'px';
+  // se avanza spazio in basso, i blocchi si allargano verso il basso (solo le posizioni): la pagina resta piena fino in fondo
+  // se avanza spazio in basso, le posizioni si allargano in verticale (tutte insieme); si prova la piu' ampia che non crea sovrapposizioni
+  if (bv.ok) { const H = Math.max(...fin.map(f => Math.max(...f[2].map(q => q.b)))), sMax = (avail - top0) / Math.max(1, H - top0);
+    const tops = fin.map(f => Math.min(...f[2].map(q => q.t)));
+    const okS = sv => { const mv = fin.map((f, k) => { const dy = (tops[k] - top0) * (sv - 1); return f[2].map(q => ({ l: q.l - 1.5, r: q.r + 1.5, t: q.t + dy - 1, b: q.b + dy + 1 })); });
+      for (let k = 0; k < mv.length; k++) for (const a of mv[k]) { if (a.b > avail + 2) return false; if (rrT.some(o => ov(a, o) > 0)) return false;
+        for (let j = k + 1; j < mv.length; j++) for (const c of mv[j]) if (ov(a, c) > 0) return false; } return true; };
+    // rilassamento: ogni blocco si sposta nel punto libero dove ha piu' aria intorno (piu' lontano dai testi, dagli altri e dai bordi),
+    // cosi' i vuoti si riempiono e la distribuzione diventa uniforme. Confronto tra rettangoli: se non si toccano, non si sovrappone niente
+    const bb = fin.map(f => ({ l: Math.min(...f[2].map(q => q.l)), r: Math.max(...f[2].map(q => q.r)), t: Math.min(...f[2].map(q => q.t)), b: Math.max(...f[2].map(q => q.b)) }));
+    const W = W0, cw = W / 48, dist = (a, o) => { const dx = Math.max(0, o.l - a.r, a.l - o.r), dy = Math.max(0, o.t - a.b, a.t - o.b); return Math.hypot(dx, dy * 1.4); };
+    const clr = (k, a) => { let m = Math.min(a.l - 8, W - 8 - a.r, a.t - top0, avail - a.b) * 2.2;
+      for (const o of rrT) { const d = dist(a, o) / .55; if (d < m) m = d; } for (let j = 0; j < bb.length; j++) if (j !== k) { const d = dist(a, bb[j]); if (d < m) m = d; } return m; };
+    for (let it = 0; it < 4; it++) { const order = bb.map((_, k) => [k, clr(k, bb[k])]).sort((x, y) => x[1] - y[1]);
+      for (const [k] of order) { const w = bb[k].r - bb[k].l, h = bb[k].b - bb[k].t; let best = { c: clr(k, bb[k]), dx: 0, dy: 0 };
+        for (let y = top0; y + h <= avail; y += 13) for (let x = 8; x + w <= W - 8; x += cw) { const a = { l: x, r: x + w, t: y, b: y + h };
+          if (rrT.some(o => ov(a, o) > 0)) continue; const c = clr(k, a); if (c > best.c + 4 && c > 0) best = { c, dx: x - bb[k].l, dy: y - bb[k].t }; }
+        if (best.dx || best.dy) { fin[k][0] += best.dx; fin[k][1] += best.dy; bb[k] = { l: bb[k].l + best.dx, r: bb[k].r + best.dx, t: bb[k].t + best.dy, b: bb[k].b + best.dy }; } } } }
+  fin.forEach((f, k) => { fin[k] = [f[0] + 'px', f[1] + 'px']; });
+  // schermi piccoli: niente riduzione, la scena intera sale un poco tutta insieme e poi si ferma
+  if (xv._h > avail) { inn.style.height = (xv._h + 56) + 'px'; inn.style.top = (avail - xv._h) + 'px'; }
+  bl.forEach((e, k) => { e.style.left = old[k][0]; e.style.top = old[k][1]; }); xv.offsetWidth; xv.classList.remove('xv--ms');
+  bl.forEach((e, k) => { e.style.left = fin[k][0]; e.style.top = fin[k][1]; });
+}
+// si scrive un blocco alla volta, solo quando e' sullo schermo; il cursore segue l'ultima lettera
+(() => { const tick = () => { const xv = document.querySelector('.xv--fine');
+  if (xv) { const wk = innerWidth + 'x' + innerHeight; if (!xv._w) xv._w = wk;
+    if (xv._w !== wk) { xv._w = wk; xv._er = 1; xv._still = performance.now(); }
+    if (xv._er && performance.now() - xv._still > 200 && !(xv._g || []).some(g => g.n)) { xv._er = 0; placeFine(xv); xv._cap = 0; }
+    if (!xv._placed && xv.offsetWidth) placeFine(xv);
+    const G = xv._g || (xv._g = [...xv.querySelectorAll('.xb')].map(e => ({ e, cs: [...e.querySelectorAll('.tc')], n: 0 })));
+    const ab = xv.closest('.abtype').getBoundingClientRect(), q = Math.min(1, Math.max(0, -ab.top / (ab.height - innerHeight))), pr = Math.min(1, Math.max(0, (q - .34) / .6));
+    const tot = G.tot || (G.tot = G.reduce((t, g) => t + g.cs.length, 0)); let want = Math.round(pr * tot);
+    const now = performance.now(), dt = Math.min(1000, now - (xv._t || now)); xv._t = now;
+    if (xv._er) { const cur = G.reduce((t, g) => t + g.n, 0); want = Math.max(0, cur - Math.ceil(dt * 4)); } else if (xv._cap != null) { xv._cap += Math.ceil(dt * 3); if (xv._cap >= want) xv._cap = null; else want = xv._cap; }
+    for (const g of G) { const w = Math.min(g.cs.length, Math.max(0, want)); want -= g.cs.length;
+      if (w > g.n) for (let i = g.n; i < w; i++) g.cs[i].classList.add('on'); else for (let i = w; i < g.n; i++) g.cs[i].classList.remove('on'); g.n = w; }
+    const lg = [...G].reverse().find(g => g.n), car = xv.querySelector('.xcar'); if (lg && car && car.previousSibling !== lg.cs[lg.n - 1]) lg.cs[lg.n - 1].after(car); }
+  requestAnimationFrame(tick); }; requestAnimationFrame(tick); })();
+/* prove contributors (solo prove.html): flusso, velo, disco. Si scrivono dentro la scena dell'about, dopo intro e colophon */
+const hsh = i => Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1;
+const tcs = t => [...t].map(x => `<span class="tc">${esc(x)}</span>`).join('');
+// flusso: blocchi di nomi che si scrivono in direzioni diverse, prima in verticale, poi in diagonale, poi a raggiera, anche sopra i testi
+function flusso(names) {
+  const B = [{ t: 'l', x: 3, y: 46, a: 90 }, { t: 'l', x: 95, y: 9, a: 90 }, { t: 'l', x: 60, y: 44, a: -32 }, { t: 'l', x: 9, y: 16, a: -14 },
+    { t: 'f', x: 50, y: 62, a0: -170, a1: -95, r: 34 }, { t: 'l', x: 40, y: 33, a: 24 }, { t: 'c', x: 24, y: 104, r: 150, a0: -165, a1: -25 },
+    { t: 'f', x: 86, y: 88, a0: 185, a1: 265, r: 28 }, { t: 'l', x: 28, y: 66, a: 0 }, { t: 'f', x: 62, y: 74, a0: -15, a1: 70, r: 30 },
+    { t: 'l', x: 80, y: 60, a: 180 }, { t: 'c', x: 44, y: 46, r: 110, a0: 15, a1: 165 }];
+  const per = Math.ceil(names.length / B.length) - 4;
+  for (let k = 0; names.length > per * B.length; k++) B.push({ ...B[k % 12], a: (B[k % 12].a || 0) + 15, a0: (B[k % 12].a0 || 0) + 40, a1: (B[k % 12].a1 || 0) + 40 });
+  return `<div class="xv xv--flusso">${B.map((b, k) => { const L = names.slice(k * per, (k + 1) * per); if (!L.length) return '';
+    if (b.t === 'l') return `<div class="xb" style="left:${b.x}%;top:${b.y}%;rotate:${b.a}deg">${L.map((n, i) => `<span class="xl" style="--x:${(hsh(k * 50 + i) * 5).toFixed(1)}em">${tcs(n)}</span>`).join('')}</div>`;
+    return `<div class="xb xb--r" style="left:${b.x}%;top:${b.y}%">${L.map((n, i) => { const a = b.a0 + (i + .5) * (b.a1 - b.a0) / L.length;
+      return `<span class="xn" style="transform:rotate(${a.toFixed(1)}deg) translate(${(b.r + (b.t === 'f' ? hsh(k * 70 + i) * 40 : 0)).toFixed(0)}px,-50%)">${tcs(n)}</span>`; }).join('')}</div>`; }).join('')}</div>`;
+}
+// velo: i nomi riempiono la pagina e si sovrappongono anche ai testi, ognuno un po' piu' sbiadito del precedente
+function velo(names) {
+  const N = names.length;
+  return `<div class="xv xv--velo">${names.map((n, i) => `<span class="xw" style="left:${(2 + hsh(i) * 80).toFixed(1)}%;top:${(9 + hsh(i + 999) * 82).toFixed(1)}%;opacity:${(1 - .86 * i / (N - 1)).toFixed(3)}">${tcs(n)}</span>`).join('')}</div>`;
+}
+// disco: tutti i nomi in un'unica spirale, come la stampa di un cd: dal centro verso fuori, tangente alla circonferenza
+let DISC = [];
+function discoNames(names) {
+  const S = [...(names.join('  |  ') + '  |').toUpperCase()], adv = 7.3, gap = 14, r0 = 46; let r = r0, th = -Math.PI / 2; DISC = [];
+  for (const c of S) { DISC.push([c, th, r]); const d = adv / r; th += d; r += gap * d / (2 * Math.PI); }
+  return `<div class="xv xv--disco" data-r="${Math.ceil(r + 8)}"><canvas class="xcan"></canvas></div>`;
+}
+/* contributors dentro la scena dell'about: una ruota a destra (titolo che segue la circonferenza) e un semicerchio a sinistra,
+   si scrivono insieme girando; se escono sotto lo schermo si scrivono quando la pagina riprende a scorrere */
+function wheelDuo(names) {
+  const two = n => { if (n.length <= 20) return [n]; const m = n.length / 2; let k = -1; [...n].forEach((c, i) => { if (c === ' ' && (k < 0 || Math.abs(i - m) < Math.abs(k - m))) k = i; }); return k < 0 ? [n] : [n.slice(0, k), n.slice(k + 1)]; };
+  const chs = l => [...l].map(x => `<span class="tc">${esc(x)}</span>`).join('');
+  const sp = (n, a, r, d, g) => `<span class="ring__n" data-a="${a.toFixed(2)}" data-r="${r}" data-d="${d}" data-g="${g}">${two(n).map(chs).join('<br>')}</span>`;
+  const T = ['Contributors, issues one to nine:', 'writers, photographers, translators,', 'artists and musicians.'];
+  const R = 150, GAP = 70, TA = -55;   // la ruota: apertura in alto a destra per il titolo
+  const R2 = 230, R3 = 170;            // il semicerchio a sinistra e un terzo cerchio sotto, che si scrive quando la pagina riparte
+  const short = names.filter(n => n.length <= 12), inA = short.slice(0, 26), inB = short.slice(26, 46);
+  const rest = names.filter(n => !inA.includes(n) && !inB.includes(n)), oA = rest.slice(0, 62), oB = rest.slice(62, 93), oC = rest.slice(93);
+  const ring = (L, from, span_) => L.map((_, i) => from + (i + .5) * span_ / L.length);
+  const A1 = ring(oA, TA + GAP / 2, 360 - GAP), A2 = ring(inA, TA + GAP / 2, 360 - GAP), B1 = ring(oB, 205, 95), B2 = ring(inB, 207, 90), C1 = ring(oC, -90, 360);
+  const gA = oA.map((n, i) => sp(n, A1[i], R, 'o', 1)).concat(inA.map((n, i) => sp(n, A2[i], R - 14, 'i', 1)));
+  const gB = oB.map((n, i) => sp(n, B1[i], R2, 'o', 2)).concat(inB.map((n, i) => sp(n, B2[i], R2 - 14, 'i', 2)));
+  const gC = oC.map((n, i) => sp(n, C1[i], R3, 'o', 3));
+  const tt = T.map((t, l) => [...t].map((x, i) => `<span class="ring__n ring__ch tc" data-l="${T.length - 1 - l}" data-o="${(i - (t.length - 1) / 2).toFixed(1)}" data-ta="${TA}">${esc(x)}</span>`).join('')).join('');
+  return `<div class="ring ring--stage"><div class="ring__in ring__in--a" data-r1="${R}">${tt}${gA.join('')}</div><div class="ring__in ring__in--b">${gB.join('')}</div><div class="ring__in ring__in--c">${gC.join('')}</div></div>`;
+}
+/* cerchio contributors: si compone con lo scroll, si scrive solo cio' che e' intero nello schermo, a fine scroll resta fermo */
+(() => {
+  const tick = () => { for (const ring of document.querySelectorAll('.ring')) { const box = ring.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < innerHeight) {
+        const stage = ring.classList.contains('ring--stage'), pin = ring.firstElementChild, inn = stage ? ring.querySelector('.ring__in') : pin.firstElementChild;
+        const it = ring._it || (ring._it = [...ring.querySelectorAll('.ring__n')].map(e => ({ e, a: +e.dataset.a, r: +e.dataset.r, d: e.dataset.d, g: e.dataset.g, l: e.dataset.l, o: +e.dataset.o, w: e.offsetWidth })));
+        const ext = ring._ext || (ring._ext = Math.max(...it.filter(o => o.d === 'o').map(o => o.r + o.w)) + 10, ring._ext);
+        const ey = ring._ey || (ring._ey = Math.max(...it.filter(o => o.d === 'o').map(o => Math.abs(Math.sin(o.a * Math.PI / 180)) * (o.r + o.w))) + 14);
+        let p;
+        if (stage) { const ab = ring.closest('.abtype').getBoundingClientRect(), q = Math.min(1, Math.max(0, -ab.top / ab.height)); p = Math.min(1, Math.max(0, (q - .3) / .6)); }
+        else { const sc = Math.min(1, pin.clientHeight / 2 / ey, pin.clientWidth / 2 / ext); inn.style.scale = sc.toFixed(3); p = Math.min(1, Math.max(0, (innerHeight * .6 - box.top) / (box.height - innerHeight * .4) / .85)); }
+        const th = (1 - p) * -90, R = +inn.dataset.r1;
+        for (const o of it) { if (o.l !== undefined) { const r = R + 6 + o.l * 17, a = (o.e.dataset.ta ? +o.e.dataset.ta : -90) + o.o * 7.3 / r * 57.296;
+            o.e.style.transform = `rotate(${a + (stage ? th : 0)}deg) translateX(${r}px) rotate(90deg) translateX(-50%)`; }
+          else { const a = o.a + (o.g === '1' ? th : stage && o.g === '2' ? -th * .5 : stage && o.g === '3' ? th * .8 : 0); o.e.style.transform = `rotate(${a}deg) translateX(${o.d === 'i' ? o.r - o.w : o.r}px)`; } }
+        const G = ring._g || (ring._g = (() => { const g = [], tl = {};
+          ring.querySelectorAll('.ring__ch').forEach(c => { const l = c.dataset.l; if (!tl[l]) g.push(tl[l] = { cs: [] }); tl[l].cs.push(c); });
+          const ns = [...ring.querySelectorAll('.ring__n:not(.ring__ch)')], na = ns.filter(e => e.dataset.g !== '2'), nb = ns.filter(e => e.dataset.g === '2');
+          for (let i = 0; i < Math.max(na.length, nb.length); i++) [na[i], nb[i]].forEach(e => e && g.push({ el: e, cs: [...e.querySelectorAll('.tc')] }));
+          g.forEach(x => x.n = 0); g.tot = g.reduce((a, x) => a + x.cs.length, 0); return g; })());
+        const vis = x => { const a = (x.el || x.cs[0]).getBoundingClientRect(), b = x.el ? a : x.cs[x.cs.length - 1].getBoundingClientRect();
+          return Math.min(a.top, b.top) > 60 && Math.max(a.bottom, b.bottom) < innerHeight - 52; };
+        let done = G.reduce((a, x) => a + x.n, 0), want = Math.round(p * G.tot), bud = 60;
+        if (done < want) { for (const x of G) { if (bud <= 0 || done >= want) break; if (x.n >= x.cs.length || !vis(x)) continue;
+            while (x.n < x.cs.length && bud > 0) { x.cs[x.n++].classList.add('on'); bud--; done++; } } }
+        else if (done > want) { for (let i = G.length - 1; i >= 0 && bud > 0 && done > want; i--) { const x = G[i]; while (x.n > 0 && bud > 0 && done > want) { x.cs[--x.n].classList.remove('on'); bud--; done--; } } }
+      } }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); })();
+/* contributors, variante "onda": nomi in verticale centrati su una linea, come una forma d'onda */
+function wave(names) {
+  return `<section class="cwv" id="cwave"><div class="cwv__h">Contributors, issues one to nine. ${names.length} names, in order of appearance.</div>
+    <div class="cwv__b" style="--h:${Math.max(...names.map(n => n.length))}">${(() => { const t = n => [...n].map(x => `<span class="tc">${esc(x)}</span>`).join(''), o = [];
+      for (let i = 0; i < names.length; i += 2) o.push(`<span class="cwv__c"><span class="cwv__u">${t(names[i])}</span><span class="cwv__d">${names[i + 1] ? t(names[i + 1]) : ''}</span></span>`); return o.join(''); })()}</div></section>`;
+}
+/* contributors, variante "seguito": i nomi continuano il testo di intro e colophon, stesso carattere, battuti a macchina, righe che si sovrappongono un po' */
+function seguito(names) {
+  const rn = i => { const x = Math.sin(i * 51.31) * 43758.5453; return x - Math.floor(x); }, t = n => [...n].map(x => `<span class="tc">${esc(x)}</span>`).join(''), L = ['Contributors, issues one to nine,', `${names.length} names in order of appearance.`, ''];
+  for (let i = 0, k = 0; i < names.length; k++) { const n = 2 + Math.floor(rn(k) * 4); L.push(names.slice(i, i + n).join('   ')); i += n; }
+  return `<section class="cseg" id="cseg"><div class="ab2 cwv__b">${L.map((l, k) => l ? `<span class="ab2__l" style="--x:${(rn(k + 9) * 34).toFixed(1)}em;margin-top:${k > 2 ? (-rn(k + 4) * .8).toFixed(2) : 0}em;translate:${((rn(k + 2) - .5) * 6).toFixed(1)}px 0">${t(l)}</span>` : '<span class="ab2__l">&nbsp;</span>').join('')}</div></section>`;
+}
+/* contributors, variante "crollo": colonne di nomi con i numeri (I1, I2...), scorrendo le lettere si staccano e colano a fili */
+function crollo(names, issOf) {
+  return `<section class="crollo" id="crollo"><div class="crollo__in"><div class="crollo__h">Contributors, issues one to nine</div><div class="crollo__cols">${names.map(n => `<div class="cr__r"><span class="cr__n">${[...n].map(x => `<span class="cf">${esc(x)}</span>`).join('')}</span><span class="cr__i">${(() => { const a = issOf(n), o = []; for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 1) j++; o.push(j > i + 1 ? `I${a[i]}-${a[j]}` : j > i ? `I${a[i]} I${a[j]}` : `I${a[i]}`); i = j; } return o.join(' '); })()}</span></div>`).join('')}</div></div></section>`;
+}
+(() => { const rn = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); }; let lw = -1, lc = -1;
+  const tick = () => {
+    const wv = document.getElementById('cwave') || document.getElementById('cseg');
+    if (wv) { const b = wv.getBoundingClientRect(), bb = wv.querySelector('.cwv__b').getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .92 - bb.top) / bb.height));
+      if (p !== lw) { lw = p; const cs = wv._cs || (wv._cs = wv.querySelectorAll('.tc')), m = Math.round(p * cs.length); let n = wv._n || 0;
+        while (n < m) cs[n++].classList.add('on'); while (n > m) cs[--n].classList.remove('on'); wv._n = n; } }
+    const cr = document.getElementById('crollo');
+    if (cr) { const b = cr.getBoundingClientRect(), p = Math.min(1, Math.max(0, -b.top / (b.height - innerHeight)));
+      if (p !== lc) { lc = p;
+        const it = cr._it || (cr._it = [...cr.querySelectorAll('.cr__n')].flatMap((nm, k) => { const s0 = .03 + rn(k) * .5, A = 10 + rn(k + 5) * 40, ph = rn(k + 2) * 6.28, dy = 500 + rn(k + 3) * 700, L = nm.children.length;
+          return [...nm.children].map((e, j) => ({ e, s: s0 + (L - j) * .012, A, ph, dy })); }));
+        for (const o of it) { const q = Math.min(1, Math.max(0, (p - o.s) / .4));
+          o.e.style.transform = q ? `translate(${(o.A * Math.sin(q * 4 + o.ph) - o.A * Math.sin(o.ph)).toFixed(1)}px,${(o.dy * q * q).toFixed(1)}px)` : ''; } } }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); })();
 function render() {
   const [r = '', a] = location.hash.replace(/^#\/?/, '').split('/');
   // tra un episodio e l'altro della radio: cambia solo il dettaglio, la pagina resta ferma
@@ -413,7 +703,7 @@ function render() {
   $$('.ttable .tr').forEach((el, i) => { el.style.transitionDelay = (i % 13) * 70 + 'ms'; trIO.observe(el); });
   colMan = 0;   fitPdz(); document.fonts.ready.then(fitPdz);
   if (r === 'radio') setEpisode(+a || R[0].n);
-  document.title = '20 Seconds' + (r ? ' ' + ({ archive: 'Magazines', store: 'Merch' }[r] || r[0].toUpperCase() + r.slice(1)) : '');
+  document.title = '20 Seconds' + (r ? ' ' + ({ archive: 'Magazines', store: 'Store' }[r] || r[0].toUpperCase() + r.slice(1)) : '');
 }
 addEventListener('hashchange', render);
 
@@ -473,14 +763,16 @@ function onScroll() {
     const q = i ? k((y - st.offsetTop - (i - 1) * innerHeight) / innerHeight) : 1, p = k((y - st.offsetTop - i * innerHeight) / innerHeight);
     sl.style.setProperty('--q', q.toFixed(3)); sl.style.setProperty('--p', p.toFixed(3)); });
   nav.classList.toggle('dark', dark);
-  nav.classList.toggle('hide', route !== 'product' && y > last && y > 300 && !nav.matches(':hover'));
+  nav.classList.remove('hide');
   last = y;
   const at = $('#abType');
+  const dk = $('#cdisc'); if (dk) { const b = dk.getBoundingClientRect(); xvTick(dk.querySelector('.xv'), Math.min(1, Math.max(0, (innerHeight * .7 - b.top) / (b.height - innerHeight * .3) / .9))); }
   if (at) { const r = at.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-    const cs = at._cs || (at._cs = $$('.tc', at)), n = Math.round(Math.min(1, p / .82) * cs.length);
+    const cs = at._cs || (at._cs = $$('.ab2wrap .tc, .abtype__txt .tc, .v-scala .tc, .v-part .tc, .v-disco .tc, .v-eco .tc, .v-der .tc', at)), n = Math.round(Math.min(1, p / (at.querySelector('.ring, .xv') ? .3 : .82)) * cs.length);
     if (at._n !== n) { cs.forEach((c, i) => c.classList.toggle('on', i < n)); at._n = n;
       const last = cs[Math.max(0, n - 1)], car = $('.abtype__caret', at); if (last && car) last.after(car); }
-    at.style.setProperty('--sig', Math.min(1, Math.max(0, (p - .84) / .14)).toFixed(3)); }
+    const xv = at.querySelector('.xv'); if (xv) xvTick(xv, Math.min(1, Math.max(0, (p - .36) / .58)));
+    at.style.setProperty('--p', p.toFixed(3)); at.style.setProperty('--sig', (at.querySelector('.ring, .xv') ? Math.min(1, Math.max(0, (p - .3) / .07)) : Math.min(1, Math.max(0, (p - .84) / .14))).toFixed(3)); }
 }
 let tick = 0;
 addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; onScroll(); }); }, { passive: true });
@@ -573,7 +865,9 @@ function setEpisode(n) { const e = R.find(x => x.n === n) || R[0]; if (e.n === c
   if (!RP.w) return; RP.w.isPaused(p => { const go = !p || wantPlay; wantPlay = false; RP.w.load('https://soundcloud.com/20-seconds/' + e.u, { auto_play: go, visual: false });
     RP.w.bind(window.SC.Widget.Events.READY, () => { RP.w.getDuration(d => RP.dur = d || 1); if (go) radioPlay(); }); }); }
 const radioPlay = () => { RP.asked = true; if (RP.w) RP.w.play(); };
-const startOnce = e => { if (e.target.closest('[data-play],[data-wave],.rbar__x') || sessionStorage.getItem('rbarClosed')) return; radioPlay(); removeEventListener('pointerdown', startOnce); removeEventListener('keydown', startOnce); };
+// TEMPORANEO: la radio non parte da sola al primo clic (silenziata durante i lavori). Rimettere true per riattivarla
+const RADIO_AUTOSTART = false;
+const startOnce = e => { if (!RADIO_AUTOSTART || e.target.closest('[data-play],[data-wave],.rbar__x') || sessionStorage.getItem('rbarClosed')) return; radioPlay(); removeEventListener('pointerdown', startOnce); removeEventListener('keydown', startOnce); };
 addEventListener('pointerdown', startOnce); addEventListener('keydown', startOnce);
 document.addEventListener('click', e => { const w = e.target.closest('[data-wave]'); if (!w || e.target.closest('a')) return; e.preventDefault(); e.stopPropagation();
   if (!RP.w) return radioPlay();

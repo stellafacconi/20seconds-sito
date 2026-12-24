@@ -547,3 +547,225 @@ body.rbar-closed{--rb:0px}
 .ab-colo .colo dt{grid-row:auto}
 @media (max-width:800px){.ab-colo{grid-template-columns:1fr}.ab-colo .colo{grid-template-columns:1fr 1fr}}
 .flag>.mod__head{padding-left:var(--g);padding-right:var(--g)}
+/* about: versione leggera e poetica */
+.abtype{height:240vh}
+.abtype__in{max-width:none;padding:0 var(--g);justify-content:center}
+.abtype__txt{font-weight:300;font-size:clamp(14px,1.1vw,17px);line-height:1.9;max-width:30em;margin-left:clamp(0px,18vw,320px);color:var(--ink)}
+.abtype__txt p{margin:0 0 1.6em}
+.abtype__caret{width:1px;height:1.2em;vertical-align:-.25em;margin-left:1px}
+.abtype__sign{margin-top:8px;margin-left:clamp(0px,18vw,320px);font-size:clamp(26px,2.4vw,38px);opacity:.85}
+/* about: versioni (vedi ABV in site.js) */
+.abv{position:fixed;right:var(--g);top:64px;z-index:40;display:flex;gap:2px;font-family:var(--mono);font-size:11px}
+.abv button{font:inherit;background:#fff;color:#000;border:0;box-shadow:inset 0 0 0 1px #000;padding:5px 8px;cursor:pointer}
+.abv button.on,.abv button:hover{background:#000;color:#fff}
+.abtype .tc{visibility:visible;opacity:.08;transition:opacity .25s}
+.abtype .tc.on{opacity:1}
+.abtype--macchina .tc{visibility:hidden;opacity:1}.abtype--macchina .tc.on{visibility:visible}
+/* scala: parole a gradini in diagonale */
+.v-scala{display:flex;flex-direction:column;font-weight:500;font-size:clamp(15px,1.3vw,20px);line-height:1.05;letter-spacing:-.01em;padding:0 var(--g)}
+.v-scala .tc{display:block;margin-left:calc(var(--i) * 62%)}
+.abtype--scala .abtype__in,.abtype--partitura .abtype__in,.abtype--eco .abtype__in{max-width:none;padding:0 var(--g)}
+.abtype--scala .abtype__sign{margin-left:var(--g);font-size:28px}
+/* partitura: griglia a 4 colonne con silenzi, si legge per righe */
+.v-part{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px;font-family:var(--mono);font-weight:300;font-size:13px;max-width:1100px}
+.v-part>span{min-height:1em}
+.abtype--partitura .abtype__sign{margin-left:75%;font-size:28px}
+/* disco: testo in cerchio, ruota con lo scroll */
+.abtype--disco .abtype__in{align-items:center}
+.v-disco{position:relative;width:0;height:0;margin:auto;transform:rotate(calc(var(--p,0) * -120deg));font-family:var(--mono);font-size:12px;font-weight:400}
+.v-disco .tc{position:absolute;left:0;top:0;transform-origin:0 0;white-space:pre}
+.abtype--disco .abtype__sign{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:26px}
+/* eco: il testo ripetuto in grigio, la frase emerge in nero */
+.v-eco{font-weight:400;font-size:clamp(17px,1.9vw,28px);line-height:1.25;letter-spacing:-.01em;color:#000}
+.v-eco i{font-style:normal;color:#000;opacity:.09}
+.v-eco .tc{opacity:.09}.v-eco .tc.on{opacity:1}
+.abtype--eco .abtype__sign{font-size:30px}
+/* deriva: lo stesso blocco ripetuto in diagonale */
+.abtype--deriva .abtype__in{display:block;padding-top:110px}
+.v-der{font-family:var(--mono);font-weight:500;font-size:12px;line-height:1.35;max-width:23em;text-transform:uppercase;margin-left:calc(var(--g) + var(--k) * 30vw);margin-top:calc(var(--k) * 4vh)}
+.v-der p{margin:0 0 .6em}
+.abtype--deriva .abtype__sign{margin-left:calc(var(--g) + 64vw);font-size:28px}
+/* prove.html: solo le versioni About, il menu diventa la lista delle versioni */
+html.prove .nav,html.prove .rbar,html.prove footer{display:none!important}
+html.prove .abv{top:0;left:0;right:0;justify-content:center;gap:0;padding:14px var(--g);background:inherit;font-size:13px}
+html.prove .abv button{box-shadow:none;background:transparent;padding:6px 12px}
+html.prove .abv button.on,html.prove .abv button:hover{background:#000;color:#fff}
+/* about "colonna": font di deriva, battuto a macchina, righe sfalsate, 20S sparsi */
+.abtype--colonna{height:260vh}
+.abtype--colonna .abtype__in{max-width:none;padding:0 var(--g);display:flex;flex-direction:column;justify-content:center}
+.ab2{font-family:var(--mono);font-weight:500;font-size:12px;line-height:1.45;text-transform:uppercase;width:min(34em,100%);margin-left:clamp(0px,22vw,380px)}
+.ab2 p{margin:0 0 1.2em}
+.ab2__l{display:block;padding-left:var(--x)}
+.abtype--colonna .tc{visibility:hidden;opacity:1}.abtype--colonna .tc.on{visibility:visible}
+.ab2__re{position:absolute;font-size:11px}
+.abtype--colonna .abtype__caret{width:.6em;height:1em;vertical-align:-.15em}
+.abtype--colonna .abtype__sign{margin-left:calc(clamp(0px,22vw,380px) + 6em);margin-top:14px;font-size:30px}
+.ab2colo{padding:90px var(--g) 120px}
+.ab2colo .ab2__l{margin-bottom:.35em}
+.ab2colo b{font-weight:500;margin-left:1.2em;opacity:.55}
+.ab2colo a{color:inherit}
+/* about colonna v4: colophon a fianco */
+.ab2wrap{display:flex;gap:clamp(40px,8vw,140px);align-items:flex-start;margin-left:clamp(0px,18vw,320px)}
+.ab2wrap .ab2{margin-left:0;width:auto}
+.ab2--colo{padding-top:4.35em}
+.ab2--colo b{font-weight:500;opacity:.5}
+.abtype--colonna .abtype__sign{margin-left:calc(clamp(0px,18vw,320px) + 5em)}
+/* contributors a raggiera, stessa misura del testo, ruota e si scrive */
+.ring{height:1400px;position:relative;overflow:hidden}
+.ring__in{position:absolute;left:50%;top:50%;width:0;height:0}
+.ring__n{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-family:var(--mono);font-weight:500;font-size:12px;line-height:1;text-transform:uppercase;translate:0 -50%}
+.ring .tc{visibility:hidden}.ring .tc.on{visibility:visible}
+.ring__t{font-weight:500}
+@media (max-width:800px){.ring{height:1000px}.ring__in{scale:.62}}
+.ring__ch{font-weight:400}
+/* contributors: onda */
+.cwv{padding:80px var(--g) 120px}
+.cwv__h,.crollo__h{font-family:var(--mono);font-weight:500;font-size:12px;text-transform:uppercase;margin-bottom:40px}
+.cwv__b{display:flex;flex-wrap:wrap;align-items:center;row-gap:56px;column-gap:1px}
+.cwv__c{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-weight:500;font-size:12px;line-height:13px;text-transform:uppercase;white-space:nowrap}
+.cwv .tc{visibility:hidden}.cwv .tc.on{visibility:visible}
+/* contributors: crollo */
+.crollo{height:320vh;position:relative}
+.crollo__in{position:sticky;top:var(--nav,60px);height:calc(100vh - var(--nav,60px));padding:30px var(--g) 0;overflow:hidden}
+.crollo__cols{columns:5;column-gap:28px;font-family:var(--mono);font-size:11px;line-height:1.35;text-transform:uppercase}
+.cr__r{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:8px;break-inside:avoid}
+.cr__n{text-align:right;font-weight:500}
+.cr__i{opacity:.5;font-size:10px}
+.cf{display:inline-block;white-space:pre;will-change:transform}
+@media (max-width:800px){.crollo__cols{columns:2}}
+.crollo__cols{columns:4}
+.cr__r{grid-template-columns:minmax(0,1fr) 7em}
+.cr__n{white-space:nowrap}
+.cr__i{white-space:nowrap}
+/* onda v2: due nomi per colonna, uno sopra e uno sotto l'asse */
+.cwv__b{align-items:stretch;row-gap:70px;column-gap:2px}
+.cwv__c{writing-mode:horizontal-tb;transform:none;display:flex;flex-direction:column;gap:8px}
+.cwv__u,.cwv__d{writing-mode:vertical-rl;height:calc(var(--h) * .62em);font-family:var(--mono);font-weight:500;font-size:12px;line-height:13px;text-transform:uppercase;white-space:nowrap}
+.cwv__u{text-align:end;transform:rotate(180deg);text-align:start}
+.cwv__d{text-align:start}
+/* onda v3: girata di 90 gradi, asse verticale al centro, un nome a sinistra e uno a destra per riga */
+.cwv__b{flex-direction:column;flex-wrap:nowrap;align-items:center;row-gap:1px}
+.cwv__c{flex-direction:row;gap:14px}
+.cwv__u,.cwv__d{writing-mode:horizontal-tb;transform:none;height:auto;width:calc(var(--h) * .62em)}
+.cwv__u{text-align:right}
+.cwv__d{text-align:left}
+.cwv__c{gap:4px}.cwv{padding-bottom:50vh}
+/* contributors: seguito */
+.cseg{padding:0 var(--g) 50vh;margin-top:-30vh}
+.cseg .ab2{margin-left:clamp(0px,18vw,320px);display:block}
+.cseg .tc{visibility:hidden}.cseg .tc.on{visibility:visible}
+.cseg .ab2{width:auto}.cseg .ab2__l{white-space:pre}
+/* about: descrizione piu' su, colophon un po' piu' giu', cerchio visibile prima */
+.abtype--colonna{height:210vh}
+.abtype--colonna .abtype__in{justify-content:flex-start;padding-top:calc(var(--nav,60px) + 9vh)}
+.ab2--colo{padding-top:9em}
+.ring{margin-top:-22vh}
+/* ruota: la sezione si ferma (sticky) finche' la ruota non e' scritta tutta, e la ruota sta sempre intera nello schermo */
+.ring{height:330vh!important;margin-top:0;overflow:visible}
+.ring__pin{position:sticky;top:var(--nav,60px);height:calc(100vh - var(--nav,60px) - 52px);overflow:hidden}
+.ring__in{transform-origin:0 0}
+@media (max-width:800px){.ring__in{scale:none}}
+/* due ruote, meno bianco da scorrere */
+.ring{height:190vh!important}
+.abtype--colonna{height:160vh}
+.ring__n{text-align:left}
+.abtype + .ring{margin-top:-45vh}
+.ring--one{height:220vh!important}
+/* scena about: testi in alto, ruota a destra e semicerchio a sinistra in basso */
+.abtype--colonna{height:420vh;margin-bottom:45vh}
+.abtype--colonna .abtype__in{padding-top:calc(var(--nav,60px) + 4vh)}
+.ring--stage{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.ring__in--a{left:72%;top:76%}
+.ring__in--b{left:24%;top:104%}
+.ring--stage{height:auto!important;margin:0!important}
+.abtype--colonna{height:360vh}
+.abtype--colonna .abtype__in{padding-top:calc(var(--nav,60px) + 2vh)}
+.ab2--colo{padding-top:5em}
+.abtype--colonna .abtype__sign{margin-top:6px}
+.ring__in--a{left:76%;top:70%}
+.ring__in--b{left:22%;top:99%}
+.ring__in--a{left:66%;top:72%}
+.ring__in--b{left:30%;top:100%}
+.ring__in--b{left:30%;top:102%}
+.ring__in--c{left:58%;top:150%}
+.abtype--colonna{margin-bottom:95vh}
+.ring__in--a{left:71%;top:68%}
+.ring__in--b{left:20%;top:102%}
+/* prove contributors: flusso, velo, disco */
+.xv{position:absolute;inset:0;pointer-events:none;font-family:var(--mono);font-weight:500;font-size:12px;line-height:1.45;text-transform:uppercase}
+.xv .tc{visibility:hidden}.xv .tc.on{visibility:visible}
+.xb{position:absolute;transform-origin:0 0;white-space:pre}
+.xl{display:block;padding-left:var(--x)}
+.xb--r{width:0;height:0}
+.xn{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:pre;line-height:1}
+.xw{position:absolute;white-space:pre}
+.xdisc{position:fixed;width:0;height:0}
+.xd{position:absolute;left:0;top:0;line-height:1;translate:0 0;transform-origin:50% 100%;width:0;display:flex;justify-content:center}
+.xdisc{position:absolute}
+.xd{display:block;width:auto;transform-origin:0 0}
+.abtype--cv-disco .ab2wrap{flex-direction:column;gap:0;margin-left:0}
+.abtype--cv-disco .ab2--colo{padding-top:2.2em}
+.abtype--cv-disco .abtype__sign{margin-left:0;text-align:left}
+/* disco sotto i testi, si ferma finche' non e' scritto */
+.abtype--cv-disco .ab2wrap{flex-direction:row;gap:clamp(40px,8vw,140px);margin-left:clamp(0px,18vw,320px)}
+.abtype--cv-disco .ab2--colo{padding-top:5em}
+.abtype--cv-disco,.abtype--cv-seguito{height:170vh!important;margin-bottom:0!important}
+.dsc{height:260vh;margin-top:-55vh;position:relative}
+.dsc__pin{position:sticky;top:var(--nav,60px);height:calc(100vh - var(--nav,60px) - 52px);overflow:hidden}
+.dsc .xv{position:absolute;inset:0}
+.dsc .xdisc{left:50%;top:50%;will-change:transform,rotate}
+.cseg{margin-top:-60vh;padding-bottom:20vh}
+.cseg .ab2{margin-left:0}
+.xd{contain:layout style}.dsc .xdisc{contain:layout style}
+.xcan{position:absolute;left:0;top:0}
+.xcan{left:50%;top:50%;translate:-50% -50%;will-change:rotate}
+/* flusso fine */
+.abtype--cv-fine{height:150vh!important;margin-bottom:0!important}
+.fl2{position:relative;height:190vh;margin-top:-45vh;padding:0 var(--g)}
+.fl2 .xv{position:absolute;inset:0 var(--g)}
+.xv--fine .xl--k,.xv--fine .xn--k{opacity:.5}
+.xv--fine .xn--k{transform:translate(-50%,-50%)}
+.xv--fine .xb{line-height:17px}
+.xv--fine .xcar{position:relative;display:inline-block;width:.6em;height:1em;vertical-align:-.15em}
+.xv--fine > .xcar{display:none}
+.fl2{height:165vh}
+.fl2{height:300vh}
+/* flusso fine: un tutt'uno con intro e colophon, niente scroll orizzontale */
+body{overflow-x:clip}
+.fl2{margin-top:-100vh;z-index:2;pointer-events:none}
+.xv--fine .xb{max-width:none}
+html{overflow-x:clip}.fl2{overflow:clip}
+/* flusso fine: una sola schermata ferma, testi e nomi insieme */
+.abtype--cv-fine{height:320vh!important;margin-bottom:0!important}
+.xv--fine{position:absolute;left:0;top:0;bottom:auto;right:auto;height:100vh;overflow:visible}
+.abtype--cv-fine .abtype__in{overflow:visible}
+.xv--fine{width:100%}
+.xv--fine .xb{line-height:14px}
+.xv--fine .xn{line-height:1}
+.xv--fine .xb{line-height:13px}
+/* flusso fine: mentre si ridimensiona la finestra i blocchi restano fermi e sfumano, poi scivolano nella nuova posizione */
+.xv--fine .xb{transition:left .6s cubic-bezier(.2,.7,.2,1),top .6s cubic-bezier(.2,.7,.2,1),opacity .25s}
+.xv--fine.xv--rs .xb{opacity:.25}
+.xv--fine.xv--ms .xb{transition:none}
+.xv--fine .xb{transition:none}
+.xv--fine.xv--rs .xb{opacity:1}
+/* about: terzo blocchetto, metodo e numeri, poi "made possible thanks to" */
+.ab2wrap{flex-wrap:wrap;row-gap:2em}
+.ab2--meta{padding-top:2em}
+.ab2--meta b{opacity:.5}
+.abtype--cv-fine .ab2wrap{gap:2em clamp(28px,4.5vw,90px);margin-left:clamp(0px,14vw,260px)}
+.abtype--cv-fine .ab2--meta{padding-top:9em}
+.abtype--cv-fine .abtype__in{padding-top:calc(var(--nav,60px) + 4px)}
+.abtype--cv-fine .ab2--meta{padding-top:0}.abtype--cv-fine .ab2--colo{padding-top:3em}
+/* about: colonna centrale sfalsata */
+.abtype--cv-fine .ab2wrap--col{display:block;margin:0;position:relative}
+.ab2wrap--col .ab2{padding:0}
+.ab2wrap--col .ab2--intro{margin-left:33%}
+.ab2wrap--col .abtype__sign{margin:4px 0 0 calc(33% + 3em);font-size:30px}
+.ab2wrap--col .ab2--colo{margin:-9.5em 0 0 51%}
+.ab2wrap--col .ab2__h{opacity:.5}
+.ab2wrap--col .ab2--meta{margin:1.8em 0 0 29%}
+.ab2wrap--col .ab2--thx{margin:1.6em 0 0 48%}
+.ab2wrap--col .ab2--thx b{opacity:.5}
+.ab2wrap--col .ab2{width:max-content}
+.ab2wrap--col .abtype__sign{margin-left:calc(33% - 1em);width:max-content}

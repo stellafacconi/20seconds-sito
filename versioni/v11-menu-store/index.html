@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20 Seconds</title>
+<meta name="claude:search" content="Preview of the 20 Seconds website, a print-only magazine of experimental music and art. Browse issues, merch, radio episodes, the label, events and the about page. Minimal black and white editorial layout.">
+<!-- Kit Adobe Acumin: <link rel="stylesheet" href="https://use.typekit.net/XXXXXXX.css"> -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Archivo:wght@600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/type.css">
+<link rel="stylesheet" href="css/air.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<nav class="nav" id="nav">
+  <ul>
+    <li><a class="nav__a" href="#/archive"><span class="lab">Magazines</span></a></li>
+    <li><a class="nav__a" href="#/store"><span class="lab">Merch</span></a></li>
+    <li><a class="nav__a has-alt" href="#/radio"><span class="lab">Radio</span><span class="alt fg">Famous<br>Grapes</span></a></li>
+    <li><a class="nav__a has-alt" href="#/label"><span class="lab">Label</span><span class="alt fg">Famous<br>Grapes</span></a></li>
+    <li><a class="nav__a" href="#/events"><span class="lab">Events</span></a></li>
+    <li><a class="nav__a" href="#/about"><span class="lab">About</span></a></li>
+  </ul>
+  <a class="logo" href="#/" aria-label="20 Seconds home"><svg class="logo__svg" viewBox="0 0 66 31" aria-hidden="true"><path fill="currentColor" d="M0 29.9295V29.7977C0 26.1343 3.05515 21.631 8.89816 17.1277C13.8991 13.2436 15.1838 12.0512 15.1838 8.38777C15.1838 5.25468 13.4564 2.51717 9.25167 2.51717C5.3113 2.51717 3.27645 4.4148 2.52344 8.60849H0.178193C0.753009 3.74977 3.80528 0.350098 9.25167 0.350098C15.1838 0.350098 17.7072 4.36607 17.7072 8.25304C17.7072 12.7563 15.8046 14.3014 10.4042 18.6728C6.15628 22.1613 3.54374 24.896 2.65853 27.6793H18.9028L18.5033 29.9295H0Z"/><path fill="currentColor" d="M39.7311 14.9178C39.7311 21.6661 37.9996 30.2795 30.1922 30.2795C22.3847 30.2795 20.6532 22.332 20.6532 15.1398C20.6532 7.94751 22.693 0 30.3247 0C37.9564 0 39.7311 7.94751 39.7311 14.9178ZM23.226 15.183C23.226 20.8647 24.4244 28.057 30.1922 28.057C35.9599 28.057 37.2016 21.1761 37.2016 14.9149C37.2016 9.32255 36.0924 2.17353 30.3679 2.17353C24.6434 2.17353 23.226 8.69989 23.226 15.1801V15.183Z"/><path fill="currentColor" d="M47.7994 21.1533C48.4733 24.0652 50.5382 25.376 53.9051 25.376C57.272 25.376 58.706 24.0249 58.706 21.915C58.706 19.5091 57.315 18.4944 52.3478 17.356C44.4296 15.4991 42.4938 12.5872 42.4938 8.66063C42.4938 3.59573 46.2851 0.175049 53.148 0.175049C60.854 0.175049 63.9284 4.31148 64.35 8.57439H58.032C57.6965 6.76057 56.7271 4.8174 52.9788 4.8174C50.4092 4.8174 48.8949 5.87234 48.8949 7.942C48.8949 10.0117 50.1166 10.8136 54.8343 11.8686C63.2573 13.8951 65.11 17.0197 65.11 21.1562C65.11 26.4338 61.1093 30.1045 53.4434 30.1045C45.7775 30.1045 42.1554 26.474 41.4814 21.1562H47.7994V21.1533Z"/></svg></a>
+  <div class="tools">
+    <a class="nav__a" href="#/stockist"><span class="lab">Stockist</span></a>
+    <button class="nav__a" id="searchBtn"><span class="lab">Search</span></button>
+    <button class="nav__a" id="cartBtn"><span class="lab">Cart (<span id="cartN">0</span>)</span></button>
+  </div>
+</nav>
+
+<main id="app"></main>
+
+<footer class="ft">
+  <div class="ft__news">
+    <div class="ft__photo"><img src="assets/img/frames9/16.jpg" alt="" loading="lazy"></div>
+    <h2 class="ft__head">Subscribe<br>to the newsletter</h2>
+    <form class="ft__form ft__form--big" action="https://20-seconds.subsail.com/subscribe/irbiu76x/" target="_blank"><input type="email" name="email" placeholder="Email address" aria-label="Email"><button type="submit">Sign up</button></form>
+  </div>
+  <div class="ft__row">
+    <div><span class="ft__k">Search</span><form class="ft__form ft__form--big ft__search" id="ftSearch"><input id="ftQ" placeholder="Issues, artists, episodes" aria-label="Search"><button type="submit">Search</button></form></div>
+    <div><span class="ft__k">Contact</span><a href="mailto:info@20secondsmag.com">info@20secondsmag.com</a><span class="ft__note">Stockists, press, submissions</span></div>
+    <div><span class="ft__k">Follow</span><a target="_blank" rel="noopener" href="https://instagram.com/20seconds_mag">Instagram</a><a target="_blank" rel="noopener" href="https://soundcloud.com/20-seconds">SoundCloud</a></div>
+  </div>
+  <div class="ft__logo"><svg class="logo__svg" viewBox="0 0 66 31" aria-hidden="true"><path fill="currentColor" d="M0 29.9295V29.7977C0 26.1343 3.05515 21.631 8.89816 17.1277C13.8991 13.2436 15.1838 12.0512 15.1838 8.38777C15.1838 5.25468 13.4564 2.51717 9.25167 2.51717C5.3113 2.51717 3.27645 4.4148 2.52344 8.60849H0.178193C0.753009 3.74977 3.80528 0.350098 9.25167 0.350098C15.1838 0.350098 17.7072 4.36607 17.7072 8.25304C17.7072 12.7563 15.8046 14.3014 10.4042 18.6728C6.15628 22.1613 3.54374 24.896 2.65853 27.6793H18.9028L18.5033 29.9295H0Z"/><path fill="currentColor" d="M39.7311 14.9178C39.7311 21.6661 37.9996 30.2795 30.1922 30.2795C22.3847 30.2795 20.6532 22.332 20.6532 15.1398C20.6532 7.94751 22.693 0 30.3247 0C37.9564 0 39.7311 7.94751 39.7311 14.9178ZM23.226 15.183C23.226 20.8647 24.4244 28.057 30.1922 28.057C35.9599 28.057 37.2016 21.1761 37.2016 14.9149C37.2016 9.32255 36.0924 2.17353 30.3679 2.17353C24.6434 2.17353 23.226 8.69989 23.226 15.1801V15.183Z"/><path fill="currentColor" d="M47.7994 21.1533C48.4733 24.0652 50.5382 25.376 53.9051 25.376C57.272 25.376 58.706 24.0249 58.706 21.915C58.706 19.5091 57.315 18.4944 52.3478 17.356C44.4296 15.4991 42.4938 12.5872 42.4938 8.66063C42.4938 3.59573 46.2851 0.175049 53.148 0.175049C60.854 0.175049 63.9284 4.31148 64.35 8.57439H58.032C57.6965 6.76057 56.7271 4.8174 52.9788 4.8174C50.4092 4.8174 48.8949 5.87234 48.8949 7.942C48.8949 10.0117 50.1166 10.8136 54.8343 11.8686C63.2573 13.8951 65.11 17.0197 65.11 21.1562C65.11 26.4338 61.1093 30.1045 53.4434 30.1045C45.7775 30.1045 42.1554 26.474 41.4814 21.1562H47.7994V21.1533Z"/></svg></div>
+  <div class="ft__bot"><span>©2026 20 Seconds</span><span>Print only, Berlin</span><span>All rights reserved</span></div>
+</footer>
+
+<div class="scrim" id="scrim" hidden data-close></div>
+<aside class="drawer" id="cart" hidden>
+  <div class="drawer__h"><span class="cap">Cart</span><button class="cap" data-close>Close ✕</button></div>
+  <div class="drawer__b" id="cartBody"></div>
+  <div class="drawer__f" id="cartFoot"></div>
+</aside>
+<div class="search" id="search" hidden>
+  <button class="cap x" data-close>Close ✕</button>
+  <input id="q" placeholder="Search" autocomplete="off">
+  <div id="qRes" style="margin-top:40px"></div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/radio.js"></script>
+<script src="assets/official.js"></script>
+<script src="assets/credits.js"></script>
+<script src="assets/credits-issues.js"></script>
+<script src="assets/content.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
