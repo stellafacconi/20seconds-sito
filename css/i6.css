@@ -1,3 +1,6 @@
+@font-face{font-family:"G6";src:local("GaramondPremrPro-BdIt");font-weight:800 900;font-style:italic}
+@font-face{font-family:"G6";src:local("GaramondPremrPro-SmbdIt"),local("GaramondPremrPro-BdIt");font-weight:700;font-style:italic}
+@font-face{font-family:"Acumin Var";src:local("AcuminVF");font-weight:100 900;font-stretch:50% 115%}
 @font-face{font-family:"G6";src:local("GaramondPremrPro-It"),local("Garamond Premier Pro Italic");font-weight:400;font-style:italic}
 @font-face{font-family:"G6";src:local("GaramondPremrPro-MedIt"),local("Garamond Premier Pro Medium Italic");font-weight:500 600;font-style:italic}
 @font-face{font-family:"G6";src:local("GaramondPremrPro"),local("Garamond Premier Pro");font-weight:400;font-style:normal}
@@ -427,3 +430,59 @@ body.i6 .i6radio .ttable .tlist li.tr,body.i6 .i6radio .ttable li{border:0!impor
 @media (max-width:900px){.i6fgr,.i6fgr--r{grid-template-columns:1fr}.i6fgr--r .i6fgr__cov{order:0}.i6fgr__box{margin-top:0}}
 .i6fgr__cov img{object-fit:cover}
 .i6fgr__btn .i6pd__add{width:auto!important;white-space:nowrap;display:inline-block}
+
+/* titoli di pagina piu' piccoli, come le voci del sommario del numero 6 */
+.i6 .pagehead h1{font:600 clamp(40px,4.2vw,68px)/.88 var(--font)!important;letter-spacing:-.035em!important;text-transform:none!important;display:inline-flex;align-items:baseline}
+.i6 .pagehead h1::after{content:"";display:inline-block;width:.12em;height:.12em;border-radius:50%;background:currentColor;margin-left:.14em;align-self:center}
+.i6 .pagehead{padding-top:calc(var(--nav) + 34px)!important;padding-bottom:22px!important;align-items:flex-end}
+.i6 .i6radio .pagehead h1{color:#000!important}
+.i6 .i6radio .i6ph__s,.i6 .i6radio .i6ph__s *{color:#000!important}
+.i6 .i6fg .pagehead .fg{font-size:clamp(40px,4.2vw,68px)}
+
+/* radio giro 4: la lista scorre con la pagina, il dettaglio resta fermo e scorre da solo; niente foto dietro */
+.i6 .radio>.i6rbg{display:none!important}
+.i6 .i6radio{background:#c5c8de!important}
+.i6 .i6radio .pagehead h1,.i6 .i6radio .i6ph__s,.i6 .i6radio .i6ph__s *{color:#000!important}
+.i6 .i6radio .i6rlay{position:relative!important;top:auto;height:auto;align-items:start}
+.i6 .i6radio .i6rlist{overflow:visible;height:auto;padding-bottom:60px}
+.i6 .i6radio .i6rlay>.i6vtx,.i6 .i6radio .i6rlay>.i6rdet{position:sticky!important;top:var(--nav);height:calc(100vh - var(--nav) - 34px)}
+.i6 .i6radio .i6rlay>.i6rdet{overflow-y:auto;overscroll-behavior:contain}
+
+/* titoli come PARA-SITE nel numero 6: Acumin UltraBlack stretto, maiuscolo, angoli arrotondati */
+.i6 .pagehead h1{font:900 clamp(64px,7.4vw,132px)/.8 "Acumin XC",var(--ub)!important;text-transform:uppercase!important;letter-spacing:-.01em!important;filter:url(#i6round);padding:.06em .04em 0}
+.i6 .pagehead h1::after{content:none!important}
+.i6 .pagehead h1{font-family:"Acumin Var",var(--ub)!important;font-variation-settings:"wght" 900,"wdth" 50!important}
+.i6 .pagehead h1{font-size:clamp(72px,8.4vw,150px)!important}
+/* titoli: ciccione largo come all'inizio, molto trasparente */
+.i6 .pagehead h1{font-family:"Acumin UB",var(--ub)!important;font-weight:900!important;font-variation-settings:normal!important;text-transform:none!important;filter:none!important;letter-spacing:-.04em!important;font-size:clamp(64px,9vw,170px)!important;line-height:.82!important;opacity:.16}
+/* sottotitoli in corsivo: piu' piccoli e in grassetto */
+.i6 .pagehead .i6ph__s,.i6 .pagehead .i6ph__s span,.i6 .pagehead .pagehead__meta,.i6 .i6fg .i6ph__s span{font-family:var(--it)!important;font-style:italic!important;font-weight:700!important;font-size:18px!important;line-height:1.08!important}
+/* titoli: Acumin Light, niente ciccione */
+.i6 .pagehead h1{font-family:"Acumin Local",var(--font)!important;font-weight:300!important;letter-spacing:-.045em!important;font-size:clamp(56px,7vw,128px)!important;line-height:.86!important;opacity:1}
+.i6 .pagehead .i6ph__s,.i6 .pagehead .i6ph__s span,.i6 .pagehead .pagehead__meta,.i6 .i6fg .i6ph__s span{font-weight:900!important;-webkit-text-stroke:.35px currentColor}
+.i6 .pagehead h1{color:#9a9a9a!important}
+.i6 .pagehead h1{color:#d9d9d9!important}
+.i6 .pagehead h1{font-size:clamp(40px,4.4vw,76px)!important}
+.i6 .pagehead h1{text-transform:uppercase!important;letter-spacing:-.02em!important}
+/* testata: titolo piccolo in cima, corsivo a sinistra sotto; categorie giustificate */
+.i6 .pagehead{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:10px}
+.i6 .pagehead h1{font:600 18px/1 "Acumin Local",var(--font)!important;letter-spacing:.02em!important;color:#000!important;opacity:1!important;margin:0!important;padding:0!important}
+.i6 .pagehead .i6ph__s,.i6 .pagehead .pagehead__meta{text-align:left!important;margin:0!important;align-self:flex-start}
+.i6 .mtabs,.i6 .tabs{display:flex!important;justify-content:space-between!important}
+.i6 #app .pagehead{padding:calc(var(--nav) + 40px) var(--g) 26px!important}
+/* testata a scaletta come le didascalie del numero 6 */
+.i6 #app .pagehead{gap:0!important}
+.i6 .pagehead h1,.i6 .pagehead .i6ph__s > span,.i6 .i6fg .pagehead .fg{display:block!important;width:max-content;font:600 22px/1.12 "Acumin Local",var(--font)!important;letter-spacing:-.03em!important;color:#000!important;text-transform:none!important;-webkit-text-stroke:0!important;font-style:normal!important}
+.i6 .i6fg .pagehead .fg{font-family:Archivo,var(--font)!important;text-transform:uppercase!important;letter-spacing:0!important}
+.i6 .i6fg .pagehead .fg br{display:none}
+.i6 .pagehead h1::after,.i6 .pagehead .i6ph__s > span::after,.i6 .i6fg .pagehead .fg::after{content:"_"!important;display:inline!important;width:auto!important;height:auto!important;background:none!important;border-radius:0!important;margin:0!important}
+.i6 .pagehead .i6ph__s > span:last-child::after{content:none!important}
+.i6 .pagehead .i6ph__s{display:block!important}
+.i6 .pagehead .i6ph__s i{font-family:var(--it)!important;font-style:italic!important;font-weight:700!important}
+.i6 .pagehead .i6ph__s .fg{font-size:inherit!important}
+/* barra filtri: sezione bianca in hover e quando selezionata */
+.i6 .mtabs button{flex:1 1 0;text-align:center;transition:background .15s}
+.i6 .mtabs button:first-child{text-align:left}.i6 .mtabs button:last-child{text-align:right}
+.i6 .mtabs button:hover,.i6 .mtabs button.on{background:#fff!important}
+.i6 .pagehead .i6ph__s .fg{font-family:Archivo,var(--font)!important;font-style:normal!important;font-weight:600!important;text-transform:uppercase}
+.i6 .pagehead .i6ph__s > span{font-family:var(--it)!important;font-style:italic!important;font-weight:700!important;letter-spacing:0!important;font-size:22px!important}

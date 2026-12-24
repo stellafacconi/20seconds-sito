@@ -146,7 +146,7 @@ const waveDense = seed => { let x = seed * 7919 + 13, b = ''; const N = 900;
 const split = list => `<div class="split"><div class="split__big"><span class="cap" data-bigcap>${esc(pname(list[0]) + ', ' + title(list[0]))}</span><img data-bigimg src="${esc(pimg(list[0]))}" alt=""></div>
   <div class="grid">${list.map(card).join('')}</div></div>`;
 
-V.archive = () => `<div class="pagehead"><h1>Magazines</h1><span class="cap pagehead__meta">${issues.length} issues<br>2019 to 2026</span></div>
+V.archive = () => `<div class="pagehead i6ph"><h1>Magazines</h1><p class="i6ph__s"><span>${issues.length} issues</span><span>2019 to 2026</span></p></div>
   <section class="mod"><div class="covers">${issues.map(cov).join('')}</div></section>`;
 
 // merch: per ora prodotti duplicati e segnaposto (5 shirt, 5 felpe, 5 cap, 5 tote, 2 sciarpe)
@@ -171,7 +171,7 @@ const mtile = m => `<a class="mcard mtile" data-k="${m.kind}" href="${m.id ? `#/
   <div class="mcard__img">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy">` : `<span class="mtile__ph">${esc(m.kind)}<br>photo soon</span>`}<img class="mtile__hov" alt="" loading="lazy"></div>
   <div class="mcard__t"><span>${esc(m.name)}</span><span>Soon</span></div></a>`;
 const MK = [['all', 'All'], ['Magazine', 'Magazines'], ['T-shirt', 'T-shirts'], ['Hoodie', 'Hoodies'], ['Cap', 'Caps'], ['Tote bag', 'Tote bags'], ['Scarf', 'Scarves']];
-V.store = () => `<div class="pagehead i6ph"><h1>Store</h1><p class="i6ph__s"><span class="i6st" style="--k:0">Magazines,</span><span class="i6st" style="--k:1">T-shirts, hoodies, caps,</span><span class="i6st" style="--k:2">tote bags and scarves</span></p></div>
+V.store = () => `<div class="pagehead i6ph"><h1>Store</h1><p class="i6ph__s"><span class="i6st" style="--k:0">Magazines</span><span class="i6st" style="--k:1">T-shirts, hoodies, caps</span><span class="i6st" style="--k:2">tote bags and scarves</span></p></div>
   <div class="tabs mtabs">${MK.map(([k, l], i) => `<button data-mk="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div>
   <section class="mod"><div class="shopgrid mgrid">${mgrid()}</div></section>`;
 // foto ambientate e video mescolati alla griglia dei prodotti (posizioni fisse ma sparse)
@@ -269,7 +269,7 @@ const estrip = (e, big) => `<a class="estrip${big ? ' estrip--big' : ''}${evImg(
 V.events = () => {
   const up = events.filter(e => e.date >= today).sort((a, b) => a.date < b.date ? -1 : 1);
   const past = events.filter(e => e.date < today).sort((a, b) => a.date < b.date ? 1 : -1);
-  return `<div class="pagehead"><h1>Events</h1><span class="cap pagehead__meta">${up.length} upcoming<br>${past.length} past</span></div>
+  return `<div class="pagehead i6ph"><h1>Events</h1><p class="i6ph__s"><span>${up.length} upcoming</span><span>${past.length} past</span></p></div>
   ${up.length ? `<section class="evsec"><h2 class="sec">Upcoming</h2><div class="estrips">${up.map(e => estrip(e)).join('')}</div></section>` : ''}
   <section class="evsec"><h2 class="sec">Past</h2><div class="estrips">${past.map(e => estrip(e)).join('')}</div></section>`;
 };
@@ -982,7 +982,7 @@ V.radio = n => {
   const tk = (e.t || []).map((t, i) => { const [a, ...r] = t.split(' – '); const rest = r.join(' – ');
     return `<li><span class="i6toc__n">${i + 1}</span><b>${esc(a)}</b><i class="i6toc__d"></i><small>${esc(rest)}</small></li>`; }).join('');
   return `<div class="radio i6radio" style="padding-bottom:62px"><div class="i6rbg" aria-hidden="true"><img src="assets/img/home/event-c.jpg" alt=""></div>
-  <div class="pagehead i6ph" style="padding-top:60px"><h1>Radio</h1><p class="i6ph__s"><span class="i6st" style="--k:0">Since 2023, ${R.length} episodes,</span><span class="i6st" style="--k:1">broadcast with ${FGL}</span></p></div>
+  <div class="pagehead i6ph" style="padding-top:60px"><h1>Radio</h1><p class="i6ph__s"><span class="i6st" style="--k:0">Since 2023, ${R.length} episodes</span><span class="i6st" style="--k:1">broadcast with ${FGL}</span></p></div>
   <div class="i6band"><span>20 Seconds Radio</span><b>Episode ${e.n}</b><span>${esc(fdate(e.d))}</span><span>${esc(e.f || '')}_</span></div>
   <div class="i6rlay"><div class="i6rlist">${R.map(row).join('')}</div>
     <div class="i6vtx"><span>20 Seconds Radio, Episode ${e.n}, ${esc(fdate(e.d))}</span></div>
@@ -1060,10 +1060,20 @@ V.label = () => {
       </div></article>`; };
   return `<div class="label i6fg">
     <div class="pagehead i6ph"><span class="fg">Famous<br>Grapes</span>
-      <p class="i6ph__s"><span>Record label and event series,</span><span>exploring the aural and visual</span><span>articulations of <i>experimental music.</i></span></p></div>
+      <p class="i6ph__s"><span>Record label and event series</span><span>exploring the aural and visual articulations</span><span>of <i>experimental music</i></span></p></div>
     <div class="i6band"><b>Famous Grapes</b><span>Label</span><span>${vin.length} releases</span><a href="https://famous-grapes.com/" target="_blank" rel="noopener">famous-grapes.com_</a></div>
     <section class="i6fg__list">${vin.map(card).join('')}</section></div>`;
 };
+
+// testata a scaletta: ogni riga parte dove finisce la precedente, con underscore
+const i6stair = () => document.querySelectorAll('.i6 .pagehead.i6ph, .i6 .i6fg .pagehead').forEach(ph => {
+  const L = [ph.querySelector('h1, .fg'), ...ph.querySelectorAll('.i6ph__s > span')].filter(Boolean);
+  let x = 0; const W = ph.clientWidth - 60;
+  L.forEach((el, i) => { el.style.marginLeft = Math.min(x, Math.max(0, W - el.scrollWidth)) + 'px'; const r = el.getBoundingClientRect(), b = ph.getBoundingClientRect();
+    x = r.left - b.left - parseFloat(getComputedStyle(ph).paddingLeft) + el.scrollWidth - 18; });
+});
+new MutationObserver(() => requestAnimationFrame(i6stair)).observe(document.getElementById('app'), { childList: true });
+addEventListener('resize', i6stair); document.fonts && document.fonts.ready.then(i6stair);
 renderCart(); render();
 
 // quando la barra radio si chiude o si riapre, la pagina si riadatta
