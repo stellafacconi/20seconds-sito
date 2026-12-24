@@ -171,7 +171,7 @@ const mtile = m => `<a class="mcard mtile" data-k="${m.kind}" href="${m.id ? `#/
   <div class="mcard__img">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy">` : `<span class="mtile__ph">${esc(m.kind)}<br>photo soon</span>`}<img class="mtile__hov" alt="" loading="lazy"></div>
   <div class="mcard__t"><span>${esc(m.name)}</span><span>Soon</span></div></a>`;
 const MK = [['all', 'All'], ['Magazine', 'Magazines'], ['T-shirt', 'T-shirts'], ['Hoodie', 'Hoodies'], ['Cap', 'Caps'], ['Tote bag', 'Tote bags'], ['Scarf', 'Scarves']];
-V.store = () => `<div class="pagehead"><h1>Store</h1></div>
+V.store = () => `<div class="pagehead i6ph"><h1>Store</h1><p class="i6ph__s"><span class="i6st" style="--k:0">Magazines,</span><span class="i6st" style="--k:1">T-shirts, hoodies, caps,</span><span class="i6st" style="--k:2">tote bags and scarves</span></p></div>
   <div class="tabs mtabs">${MK.map(([k, l], i) => `<button data-mk="${k}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div>
   <section class="mod"><div class="shopgrid mgrid">${mgrid()}</div></section>`;
 // foto ambientate e video mescolati alla griglia dei prodotti (posizioni fisse ma sparse)
@@ -227,7 +227,7 @@ ${more(p)}`;
 // in fondo a ogni prodotto: scorrimento orizzontale con gli altri della stessa categoria
 function more(p) { const same = S.products.filter(x => x.type === p.type && x.id !== p.id && pimg(x));
   if (!same.length && p.type !== 'merch') return '';
-  const h = { magazines: 'More Magazines', vinyl: 'More from Famous Grapes', merch: 'More Merch' }[p.type] || 'More';
+  const h = { magazines: 'More Magazines', vinyl: 'More from <span class="fg fg--in">Famous Grapes</span>', merch: 'More Merch' }[p.type] || 'More';
   const items = p.type === 'magazines' ? same.sort((a, b) => b.issue - a.issue).map(cov) : p.type === 'merch' ? MERCH.filter(m => m.id !== p.id).map(mtile) : same.map(mcard);
   return `<section class="pmore${p.type === 'vinyl' ? ' pmore--dark' : ''}"><div class="pmore__in mod"><h2 class="sec">${h}</h2><div class="hscroll"><div class="hscroll__track" data-n="${items.length}">${(items.join('')).repeat(3)}</div></div></div></section>`; }
 
@@ -235,8 +235,8 @@ V.radio = n => {
   const e = R.find(x => x.n === +n) || R[0];
   const url = 'https://soundcloud.com/20-seconds/' + e.u;
   const tr = (e.t || []).map(t => { const [a, ...r] = t.split(' – '); return `<li><span><b>${esc(a)}</b>${esc(r.join(' – '))}</span></li>`; }).join('');
-  return `<div class="radio" style="padding-bottom:62px">
-  <div class="pagehead" style="padding-top:60px"><h1>Radio</h1><span class="cap mute" style="text-align:right">Since 2023<i class="sep"></i>${R.length} episodes<br>Broadcast with Famous Grapes</span></div>
+  return `<div class="radio" style="padding-bottom:62px"><div class="i6score" aria-hidden="true"><img src="assets/img/score/s1.png" alt=""><img src="assets/img/score/s3.png" alt=""><img src="assets/img/score/s2.png" alt=""></div>
+  <div class="pagehead" style="padding-top:60px"><h1>Radio <span class="fg i6fg">Famous<br>Grapes</span></h1><span class="cap mute" style="text-align:right">Since 2023<i class="sep"></i>${R.length} episodes<br>Broadcast with <span class="fg fg--in">Famous Grapes</span></span></div>
   <div class="rlay"><div class="rlist">${R.map(x => `<a class="rcard${x.n === e.n ? ' on' : ''}" href="#/radio/${x.n}">
       <div class="rcard__t">${nm(x.h || '20 Seconds')}<small>EP${x.n}</small></div>
       <div class="rcard__m">${dt(ldate(x.d))}<span class="mute">${esc(x.f || '')}</span><span class="mute">${(x.t || []).length} tracks</span></div>
@@ -348,7 +348,7 @@ const MAP_STYLE = { version: 8, light: { anchor: 'viewport', color: '#fff', inte
   sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' } },
   layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': PAPER } },
-    { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': INK } },
+    { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': '#d4d4d4' } },
     { id: 'river', type: 'line', source: 'omt', 'source-layer': 'waterway', paint: { 'line-color': INK, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, .5, 16, 6] } },
     { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 11, paint: { 'fill-color': PAPER, 'fill-outline-color': INK } },
     { id: 'building', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': PAPER, 'fill-outline-color': INK } },
@@ -381,7 +381,7 @@ function initMap() {
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
     Object.entries(S.stockists).forEach(([k, c]) => c.shops.forEach((s, i) => {
       if (s.lat == null) return; const key = k + ':' + i;
-      const pin = document.createElement('button'); pin.className = 'pin'; pin.setAttribute('aria-label', s.name); pin.innerHTML = '<span></span>';
+      const pin = document.createElement('button'); pin.className = 'pin'; pin.setAttribute('aria-label', s.name); pin.innerHTML = `<span></span><em class="pin__t"><b>${esc(s.name)}</b>${esc(s.address || '').replace(/\n/g, '<br>')}</em>`;
       pin.addEventListener('click', ev => { ev.stopPropagation(); setShop(key, true); const b = $(`.shops button[data-shop="${key}"]`); b && b.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       markers[key] = new maplibregl.Marker({ element: pin }).setLngLat([s.lng, s.lat]).addTo(map);
     }));
@@ -878,6 +878,192 @@ setInterval(() => { if (!RP.w) return; RP.w.getPosition(p => RP.pos = p); RP.w.i
   $$('.rcard').forEach(c => c.classList.toggle('play', !RP.paused && c.getAttribute('href') === '#/radio/' + curEp));
   $$('[data-wave]').forEach(w => { w.style.setProperty('--w', (100 * RP.pos / RP.dur).toFixed(2) + '%'); w.classList.toggle('playing', !RP.paused);
     const t = $('.wave__t', w), b = $('.wave__btn', w); if (t) t.textContent = mmss(RP.pos) + ' / ' + mmss(RP.dur); if (b) b.textContent = RP.paused ? 'Play' : 'Pause'; }); }, 250);
+
+/* ===== VERSIONE ALTERNATIVA "ISSUE 6": stile brutale del numero 20(para)seconds ===== */
+document.body.classList.add('i6');
+const FGL = '<span class="fg fg--in">Famous Grapes</span>';
+const st = (txt, k) => `<span class="i6st" style="--k:${k}">${txt}</span>`;
+V.home = () => {
+  const ep = R[0], ev = events.find(e => e.id === `issue-${latest.issue}-launch-bologna`) || events[0];
+  const pics = [...Array.from({ length: 17 }, (_, i) => `assets/img/frames9/${String(i).padStart(2, '0')}.jpg`), ...eventPics.slice(0, 8)];
+  const roll = pics.map(f => `<img src="${esc(f)}" alt="" loading="lazy">`).join('');
+  const rows = [
+    ['Issue', `20 Seconds Issue ${latest.issue},`, title(latest) || 'out now', `#/product/${latest.id}`],
+    ['Launch', `${ev.title},`, `${ev.cityLabel || ''}`, `#/event/${ev.id}`],
+    ['Radio', `Episode ${ep.n},`, `hosted by ${ep.h || '20 Seconds'}`, `#/radio/${ep.n}`],
+    ['Store', 'Magazines, T-shirts, Hoodies,', 'caps, tote bags and scarves', '#/store'],
+    ['Label', '__FG__', 'records and tapes', '#/label'],
+    ['Events', `${events.length} events,`, 'Berlin, Bologna and elsewhere', '#/events'],
+    ['About', '20 Seconds,', 'a print-only magazine since 2019', '#/about'],
+    ['Stockist', '45 shops,', 'two cities', '#/stockist']];
+  return `<section class="i6cov">
+    <div class="i6run" style="left:18%"><b>20 Seconds</b><span>Issue ${latest.issue}</span></div>
+    <div class="i6run" style="left:68%"><b>${esc(title(latest) || 'New issue')}</b><span>Issue ${latest.issue}</span></div>
+    <div class="i6cov__roll"><div class="i6cov__track">${roll}${roll}</div></div>
+    <div class="i6band"><span>20 Seconds<br>Magazine</span><b>Index</b><span>${new Date().getFullYear()}</span><span>Issue ${latest.issue}_</span></div>
+    <div class="i6cov__mid"><h1 class="i6cov__logo i6ol">${L20S}</h1>
+      <p class="i6ub i6cov__sub">Magazine for experimental music<br>and art</p>
+      <a class="i6cov__code" href="#/product/${latest.id}">Issue ${latest.issue} → get it_</a></div>
+    <a class="i6cov__ean" href="#/product/${latest.id}">${i6ean()}</a>
+    <div class="i6vert" style="left:calc(50% - 6px);top:120px">20 Seconds</div>
+    <div class="i6vert" style="left:calc(50% - 6px);bottom:70px">Issue ${latest.issue}</div>
+  </section>
+  <section class="i6idx"><span class="i6lab">Index<br>(in order of<br>appearance)</span>
+    ${rows.map((r, k) => `<a class="i6idx__r" href="${r[3]}" style="--k:${k}"><small>${String(k + 1).padStart(2, '0')}_ ${r[0]}</small><b>${r[1] === '__FG__' ? FGL + ',' : esc(r[1])}</b> <i>${esc(r[2])}</i></a>`).join('')}
+  </section>
+  <section class="mod home-archive"><div class="i6band i6band--s"><span>Archive</span><b>Magazines</b><span>2019</span><span>${issues.length} issues</span></div>
+    <div class="hscroll"><div class="hscroll__track">${issues.map(cov).join('')}</div></div></section>`;
+};
+V.product = id => {
+  const p = P(id); if (!p) return V.home();
+  const mag = p.type === 'magazines';
+  const tr = g => /assets\/img\/official\//.test(g) ? g.replace('assets/img/official/', 'assets/img/official-trim/').replace(/\.(png|webp|jpeg)$/i, '.jpg') : g;
+  const img = mag ? pimg(p) : tr(pimg(p) || '');
+  const pics = [...new Set([img, ...(p.gallery || []).map(tr), ...(DETAILS[p.id] || [])].filter(Boolean))];
+  const bgp = pics.length ? pics : issues.map(pimg).filter(Boolean), bg = bgp.length ? Array.from({ length: 6 }, (_, k) => bgp[(k + 1) % bgp.length]) : [];
+  const buy = p.price != null, feat = (p.featuring || []).map(f => Array.isArray(f) ? f : [f, '']).filter(f => f[0]);
+  const name = mag ? `20 Seconds Issue ${p.issue}` : (p.title || p.name || pname(p));
+  const code = mag ? `20S_${String(p.issue).padStart(2, '0')}` : p.type === 'vinyl' ? `FG_${(p.label || '').replace(/\D/g, '') || '00'}` : `M_${String(MERCH.findIndex(m => m.id === p.id) + 1).padStart(2, '0')}`;
+  const cols = [['ID', code], ['Titel', `<b>${esc(name)}${mag && title(p) ? ` - ${esc(title(p))}` : ''}</b>`], ['Ort', 'Berlin'], ['Jahr', esc(when(p) || '')],
+    ['Format', esc((p.specs || [])[0] || (mag ? 'Print' : p.type === 'vinyl' ? 'Vinyl' : 'Merch'))], ['Preis', buy ? money(p.price) : 'Soon'], ['Bild', img ? `<img src="${esc(img)}" alt="">` : '']];
+  return `<section class="i6pd">
+    <div class="i6band i6band--fix"><span>${esc(pname(p))}</span><b>${esc(title(p) || name)}</b><span>${esc(when(p) || '')}</span><span>${buy ? money(p.price) : 'Soon'}</span></div>
+    <div class="i6pd__bg">${bg.map(g => `<img src="${esc(g)}" alt="">`).join('')}</div>
+    <div class="i6pd__gal">${pics.slice(0, 13).map(g => `<img src="${esc(g)}" alt="" loading="lazy">`).join('')}</div>
+    <div class="i6run" style="left:22%"><b>${p.type === 'magazines' ? 'Magazines' : p.type === 'vinyl' ? FGL : 'Merch'}</b><span>Store</span></div>
+    <div class="i6pd__box">
+      <table class="i6tab"><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr><tr>${cols.map(c => `<td>${c[1]}</td>`).join('')}</tr></table>
+      <div class="i6pd__txt">${(p.desc || []).slice(0, mag ? 2 : 9).map((t, k) => `<p style="--k:${k}">${esc(t)}</p>`).join('')}</div>
+      ${feat.length ? `<div class="i6pd__feat"><span class="i6lab">Featuring</span>${feat.map((f, k) => `<span class="i6st" style="--k:${k % 6}"><b>${esc(f[0])}</b>${f[1] ? `, <i>${esc(f[1])}</i>` : ''}</span>`).join('')}</div>` : ''}
+      <button class="i6pd__add" ${buy ? `data-add="${p.id}"` : 'disabled'}>${buy ? (p.status === 'preorder' ? 'Preorder_' : 'Add to cart_') : 'Available soon_'}</button>
+    </div>
+  </section>${more(p)}`;
+};
+
+// puntini: si leggono dalla griglia vera della pagina (store, copertine...), altrimenti 4 colonne sui margini del sito
+const i6grid = () => { const box = document.querySelector('.i6dots'); if (!box) return;
+  const W = document.documentElement.clientWidth, gEl = [...document.querySelectorAll('#app .mgrid, #app .shopgrid, #app .covers, #app .grid')].find(e => e.offsetParent && getComputedStyle(e).display === 'grid');
+  let xs = [];
+  if (gEl) { const it = [...gEl.children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.width), t0 = Math.min(...it.map(r => r.top));
+    const row = it.filter(r => Math.abs(r.top - t0) < 4).sort((a, b) => a.left - b.left);
+    // la prima riga puo' avere pezzi larghi: le colonne vere si leggono dalla misura minima
+    const cw = Math.min(...row.map(r => r.width)), gap = row.length > 1 ? row[1].left - row[0].right : 0, n = Math.round((row[row.length - 1].right - row[0].left + gap) / (cw + gap));
+    xs.push(row[0].left); for (let k = 1; k < n; k++) xs.push(row[0].left + k * (cw + gap) - gap / 2); xs.push(row[0].left + n * (cw + gap) - gap); }
+  else { const g = parseFloat(getComputedStyle(document.querySelector('#app .mod') || document.body).paddingLeft) || 24, cw = (W - 2 * g - 72) / 4; xs = [g, g + cw + 12, g + 2 * cw + 36, g + 3 * cw + 60, W - g]; }
+  box.querySelectorAll('i').forEach(e => e.remove());
+  const dot = (x, y) => { const i = document.createElement('i'); i.style.cssText = `left:${x - 2}px;top:${y};right:auto;bottom:auto`; box.prepend(i); };
+  xs.forEach(x => dot(x, '50%')); dot(xs[0], '40px'); dot(xs[xs.length - 1], 'calc(100% - 66px)');
+  box.style.setProperty('--x1', xs[1] + 'px'); };
+addEventListener('hashchange', () => setTimeout(i6grid, 60)); addEventListener('resize', () => setTimeout(i6grid, 60)); setTimeout(i6grid, 300);
+
+// ricerca: ogni risultato e' una riga-scheda bianca come il prodotto, con due immagini piccole ai lati
+function search(q) {
+  q = q.trim().toLowerCase(); const hit = s => String(s || '').toLowerCase().includes(q);
+  if (!q) { $('#qRes').innerHTML = '<p class="i6sr__hint">Try <i>archive, silence, berlin, vinyl, Melfi</i></p>'; return; }
+  const im = g => g ? `<img src="${esc(g)}" alt="" loading="lazy">` : '<span></span>';
+  const row = (h, a, b, c, d, e, g1, g2) => `<a class="i6sr" href="${h}" data-close>${im(g1)}<table class="i6tab"><tr><th>ID</th><th>Titel</th><th>Art</th><th>Ort</th><th>Jahr</th></tr>
+    <tr><td>${a}</td><td><b>${esc(b)}</b></td><td>${c === 'Famous Grapes' ? FGL : esc(c)}</td><td>${esc(d || '')}</td><td>${esc(e || '')}</td></tr></table>${im(g2)}</a>`;
+  const out = [
+    ...S.products.filter(p => hit(title(p)) || hit(pname(p)) || hit((p.desc || []).join(' ')) || hit(JSON.stringify(p.featuring || ''))).map(p => { const g = [pimg(p), ...(p.gallery || []), ...(DETAILS[p.id] || [])].filter(Boolean);
+      return row('#/product/' + p.id, esc(code(p)), title(p) || pname(p), { magazines: 'Magazine', vinyl: 'Famous Grapes', merch: 'Merch' }[p.type] || p.type, 'Berlin', when(p), g[0], g[1] || g[0]); }),
+    ...events.filter(e => hit(e.title) || hit(e.cityLabel) || hit(e.venue)).map(e => row('#/event/' + e.id, fdate(e.date), e.title, 'Event', e.cityLabel, e.date.slice(0, 4), evImg(e), (e.gallery || [])[0] || evImg(e))),
+    ...R.filter(e => hit(e.h) || hit(e.f) || hit((e.t || []).join(' '))).map(e => row('#/radio/' + e.n, 'EP' + e.n, 'Episode ' + e.n + ', ' + (e.h || ''), 'Radio', e.f, String(e.d || '').slice(0, 4), art(e), eventPics[(e.n * 3) % eventPics.length]))];
+  $('#qRes').innerHTML = out.length ? `<div class="i6srs">${out.join('')}</div>` : '<p class="i6sr__hint"><i>nothing found</i></p>';
+}
+
+// RADIO in stile numero 6: episodi come righe-scheda bianche (come la ricerca), dettaglio a destra con scaletta a gradino
+V.radio = n => {
+  const e = R.find(x => x.n === +n) || R[0], url = 'https://soundcloud.com/20-seconds/' + e.u;
+  const pic2 = x => eventPics[(x.n * 3) % eventPics.length];
+  const row = x => `<a class="i6sr i6rr${x.n === e.n ? ' on' : ''}" href="#/radio/${x.n}"><img src="${esc(art(x))}" alt="" loading="lazy">
+    <table class="i6tab"><tr><th>EP</th><th>Host</th><th>From</th><th>Datum</th><th>Tracks</th></tr>
+    <tr><td>${x.n}</td><td><b>${esc(x.h || '20 Seconds')}</b></td><td>${esc(x.f || '')}</td><td>${esc(ldate(x.d))}</td><td>${(x.t || []).length}</td></tr></table>
+    <img src="${esc(pic2(x))}" alt="" loading="lazy"></a>`;
+  const tk = (e.t || []).map((t, i) => { const [a, ...r] = t.split(' – '); const rest = r.join(' – ');
+    return `<li><span class="i6toc__n">${i + 1}</span><b>${esc(a)}</b><i class="i6toc__d"></i><small>${esc(rest)}</small></li>`; }).join('');
+  return `<div class="radio i6radio" style="padding-bottom:62px"><div class="i6rbg" aria-hidden="true"><img src="assets/img/home/event-c.jpg" alt=""></div>
+  <div class="pagehead i6ph" style="padding-top:60px"><h1>Radio</h1><p class="i6ph__s"><span class="i6st" style="--k:0">Since 2023, ${R.length} episodes,</span><span class="i6st" style="--k:1">broadcast with ${FGL}</span></p></div>
+  <div class="i6band"><span>20 Seconds Radio</span><b>Episode ${e.n}</b><span>${esc(fdate(e.d))}</span><span>${esc(e.f || '')}_</span></div>
+  <div class="i6rlay"><div class="i6rlist">${R.map(row).join('')}</div>
+    <div class="i6vtx"><span>20 Seconds Radio, Episode ${e.n}, ${esc(fdate(e.d))}</span></div>
+    <div class="i6rdet"><span class="i6lab">Hosted by</span><h1><span class="i6toc__n">${e.n}</span>${esc(e.h || '20 Seconds')}<i class="i6toc__d"></i></h1><p class="i6rdet__f">from ${esc(e.f || '')}, ${esc(ldate(e.d))}</p>
+      <figure class="i6rdet__img"><img src="${esc(art(e))}" alt=""></figure>
+      <div class="i6rdet__links"><a target="_blank" rel="noopener" href="${url}">SoundCloud_</a><a href="#/radio/${(R[R.indexOf(e) + 1] || R[0]).n}">Next episode_</a></div>
+      <span class="i6lab">Tracklist<br>(in order of<br>appearance)</span><ol class="i6toc">${tk}</ol></div></div></div>`;
+};
+
+// codice a barre EAN-13 dell'ISSN (977 + 2698667 + 00 + controllo), come sulla copertina
+const i6ean = () => { const d = '977269866700'.split('').map(Number), c = (10 - d.reduce((a, x, i) => a + x * (i % 2 ? 3 : 1), 0) % 10) % 10, n = [...d, c];
+  const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'], G = L.map(x => [...x].reverse().map(b => b === '1' ? '0' : '1').join('')), R = L.map(x => [...x].map(b => b === '1' ? '0' : '1').join(''));
+  const par = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'][n[0]];
+  let bits = '101'; for (let i = 1; i < 7; i++) bits += (par[i - 1] === 'L' ? L : G)[n[i]]; bits += '01010'; for (let i = 7; i < 13; i++) bits += R[n[i]]; bits += '101';
+  const guard = i => i < 3 || (i >= 45 && i < 50) || i >= 92;
+  const rects = [...bits].map((b, i) => b === '1' ? `<rect x="${i + 9}" y="0" width="1" height="${guard(i) ? 56 : 50}"/>` : '').join('');
+  const txt = `<text x="2" y="62">${n[0]}</text><text x="13" y="62" textLength="40">${n.slice(1, 7).join('')}</text><text x="59" y="62" textLength="40">${n.slice(7).join('')}</text>`;
+  return `<svg class="i6ean" viewBox="0 0 112 64" aria-label="ISSN 2698-6671">${rects}${txt}</svg>`; };
+
+// ABOUT come l'imprint del numero 6: due pagine grigie, etichette piccole e nomi a onda
+V.about = () => {
+  const A = S.about || {};
+  const names = [...new Set([...(window.CREDITS || []), ...S.products.filter(p => p.type === 'magazines').flatMap(p => (p.featuring || []).map(f => Array.isArray(f) ? f[0] : f))]
+    .flatMap(n => String(n || '').split(/\s+(?:and|&)\s+|\//i)).map(n => n.trim()).filter(n => n && n.length < 40 && !/announced/i.test(n)))]
+    .filter((n, i, a) => a.findIndex(m => m.toLowerCase().replace(/\s+/g, ' ') === n.toLowerCase().replace(/\s+/g, ' ')) === i);
+  const issOf = n => { const o = new Set((window.CREDIT_ISSUES || {})[n] || []);
+    S.products.filter(p => p.type === 'magazines').forEach(p => { const k = parseInt(String(p.id).replace(/\D/g, '')); if ((p.featuring || []).some(f => (Array.isArray(f) ? f[0] : f) === n)) o.add(k); });
+    return [...o].filter(Boolean).sort((a, b) => a - b); };
+  const by = {}; names.forEach(n => { const k = issOf(n)[0] || 0; (by[k] = by[k] || []).push(n); });
+  const keys = Object.keys(by).map(Number).sort((a, b) => (a || 99) - (b || 99));
+  // onda: ogni riga scivola a destra e torna indietro
+  const wave = (L, ph = 0, amp = 12) => L.map((t, i) => `<span class="i6w" style="--x:${(amp * (1 - Math.cos((i + ph) * .42)) / 2).toFixed(2)}em">${t}</span>`).join('');
+  const blk = (lab, L, ph, amp, k) => `<div class="i6imp__b" style="--k:${k}"><span class="i6lab">${esc(lab)}</span>${wave(L.map(esc), ph, amp)}</div>`;
+  const C = [...(A.team || []).map(t => [t.role, t.name || t]), ['Based in', 'Berlin and Bologna'], ['Published', 'Twice a year, since 2019'], ['Format', 'Print only, perfect bound'], ['Distribution UK', 'Public Knowledge Books']];
+  const roles = {}; C.forEach(([r, v]) => (roles[r] = roles[r] || []).push(v));
+  const intro = smart(A.intro || '20 Seconds is a print-only magazine for experimental music and art.').replace(/\s*[—–]\s*/g, ', ');
+  const indep = smart((A.manifesto || []).find(t => /^Independence/.test(t)) || '');
+  // le issue divise in due colonne con piu' o meno lo stesso numero di nomi
+  const colA = [], colB = []; let nA = 0, nB = 0; keys.forEach(k => { if (nA <= nB) { colA.push(k); nA += by[k].length + 3; } else { colB.push(k); nB += by[k].length + 3; } });
+  const iss = (ks, ph) => ks.map((k, j) => blk(k ? `Issue ${k}:` : 'Radio, events and friends:', by[k], ph + j * 5, 11, j % 3)).join('');
+  return `<section class="i6imp">
+    <div class="i6imp__p i6imp__p--l">
+      <div class="i6run" style="left:22%"><b>20 Seconds</b><span>About</span></div>
+      <div class="i6imp__st"><span class="i6lab">Statement:</span><p>${esc(intro)}</p>${indep ? `<p class="i6imp__it">${esc(indep)}</p>` : ''}</div>
+      <div class="i6imp__m"><span class="i6lab">Method:</span>${wave(['Every issue starts', '<i>from a single word</i>', 'and listens to it', '<i>until it becomes a book.</i>'], 0, 6)}</div>
+      <div class="i6imp__colo">${Object.entries(roles).map(([r, v], j) => blk(r + ':', v, j * 2, 8, j % 4)).join('')}</div>
+      <div class="i6imp__iss">${iss(colA, 0)}</div>
+    </div>
+    <div class="i6imp__p i6imp__p--r">
+      <div class="i6imp__head"><div><b>20 Seconds Magazine</b><b>Issue ${latest.issue}, Berlin and Bologna, ${new Date().getFullYear()}</b><b>ISSN 2698-6671</b><b>www.20secondsmag.com</b></div>
+        <div><span class="i6lab">Founders:</span><b>Daniel Melfi</b><b>Matthew Liegghio</b></div></div>
+      <div class="i6imp__c"><span class="i6lab">Contributors (${names.length}, in order of appearance):</span></div>
+      <div class="i6imp__iss">${iss(colB, 3)}</div>
+      <div class="i6imp__pub">${blk('Published by:', ['20 Seconds Magazine', 'info@20secondsmag.com', 'Berlin', 'Bologna'], 0, 10, 0)}</div>
+      <div class="i6imp__fine"><span class="i6lab">Printed by:</span><p>The work of contributors does not guarantee a representation of the publisher's beliefs or opinions. Reproduction of any and all material is prohibited without the permission of the publisher. (c) 20 Seconds Magazine ${new Date().getFullYear()}. All Rights Reserved.</p>${i6ean()}</div>
+    </div>
+    <div class="i6band i6band--mid"><span>20 Seconds</span><b>Imprint</b><span>${new Date().getFullYear()}</span><span>About_</span></div>
+  </section>`;
+};
+
+// LABEL in stile numero 6: logo FG, testo a gradino, dischi come schede con copertina grande
+V.label = () => {
+  const vin = S.products.filter(p => p.type === 'vinyl');
+  const card = (p, i) => { const g = (p.gallery || []).filter(x => x !== pimg(p)).slice(0, 3);
+    const [art, ...fmt] = String(p.sub || '').split(/\s+[—–-]\s+/);
+    return `<article class="i6fgr${i % 2 ? ' i6fgr--r' : ''}">
+      <a class="i6fgr__cov" href="#/product/${p.id}"><img src="${esc(pimg(p).replace(/assets\/img\/official\//, "assets/img/official-trim/"))}" alt=""></a>
+      <div class="i6fgr__box">
+        <div class="i6fgr__h"><span class="i6toc__n">${esc(p.label || '')}</span><h2>${esc(p.name)}</h2><i class="i6toc__d"></i></div>
+        <p class="i6fgr__a">${esc(art || '')}</p>
+        <table class="i6tab"><tr><th>Cat</th><th>Format</th><th>Preis</th></tr><tr><td>${esc(p.label || '')}</td><td>${esc(fmt.join(' ') || 'Vinyl')}</td><td>${money(p.price)}</td></tr></table>
+        <p class="i6fgr__d">${esc(smart((p.desc || [])[0] || ''))}</p>
+        <div class="i6fgr__btn"><button class="i6pd__add" data-add="${p.id}">Add to cart_</button><a class="i6pd__add" href="#/product/${p.id}">More_</a></div>
+        ${g.length ? `<div class="i6fgr__g">${g.map(x => `<img src="${esc(x)}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      </div></article>`; };
+  return `<div class="label i6fg">
+    <div class="pagehead i6ph"><span class="fg">Famous<br>Grapes</span>
+      <p class="i6ph__s"><span>Record label and event series,</span><span>exploring the aural and visual</span><span>articulations of <i>experimental music.</i></span></p></div>
+    <div class="i6band"><b>Famous Grapes</b><span>Label</span><span>${vin.length} releases</span><a href="https://famous-grapes.com/" target="_blank" rel="noopener">famous-grapes.com_</a></div>
+    <section class="i6fg__list">${vin.map(card).join('')}</section></div>`;
+};
 renderCart(); render();
 
 // quando la barra radio si chiude o si riapre, la pagina si riadatta

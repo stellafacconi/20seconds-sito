@@ -1,0 +1,429 @@
+@font-face{font-family:"G6";src:local("GaramondPremrPro-It"),local("Garamond Premier Pro Italic");font-weight:400;font-style:italic}
+@font-face{font-family:"G6";src:local("GaramondPremrPro-MedIt"),local("Garamond Premier Pro Medium Italic");font-weight:500 600;font-style:italic}
+@font-face{font-family:"G6";src:local("GaramondPremrPro"),local("Garamond Premier Pro");font-weight:400;font-style:normal}
+/* ===== VERSIONE "ISSUE 6": 20(para)seconds, piu' brutale ===== */
+@font-face{font-family:"Acumin Local";src:local("Acumin Pro Semibold"),local("AcuminPro-Semibold");font-weight:600}
+@font-face{font-family:"Acumin Local";src:local("Acumin Pro Black"),local("AcuminPro-Black");font-weight:800}
+@font-face{font-family:"Acumin Local";src:local("Acumin Pro UltraBlack"),local("AcuminPro-UltraBlack");font-weight:900}
+@font-face{font-family:"Acumin XC";src:local("AcuminVF-ExtraCondSemibold"),local("Acumin Variable Concept ExtraCondensed Semibold");font-weight:600}
+@font-face{font-family:"Acumin XC";src:local("AcuminVF-ExtraCondUltraBlack");font-weight:900}
+@font-face{font-family:"Acumin UB";src:local("Acumin Pro UltraBlack"),local("AcuminPro-UltraBlack"),local("Acumin Pro Black"),local("AcuminPro-Black"),local("Acumin Pro Bold"),local("AcuminPro-Bold");font-weight:900}
+:root{
+  --ub:"Acumin UB","acumin-pro","Acumin Local","Helvetica Neue",Arial,sans-serif;
+  --it:"G6","Garamond Premier","Garamond Premier Pro","GaramondPremier-Italic","GaramondPremrPro-It","Adobe Garamond Pro","EB Garamond","Garamond","Baskerville","Times New Roman",serif;
+  --mono:"acumin-pro","Acumin Local","Helvetica Neue",Arial,sans-serif; /* niente mono: come nel numero 6 */
+  --nav:22px;--grey:#d9d9d9}
+.i6{font-weight:500}
+.i6 *{letter-spacing:0}
+
+/* menu: una fascia bianca sottile, scritte piccole, righe che si toccano */
+.i6 .nav{height:22px!important;min-height:0;background:#fff!important;color:#000!important;padding:0 10px!important;border:0!important;box-shadow:none!important;align-items:center;transform:none!important}
+.i6 .nav .nav__a,.i6 .nav .lab{font:500 10px/10px var(--font)!important;text-transform:none!important}
+.i6 .nav .nav__a[aria-current],.i6 .nav .nav__a.on{font-family:var(--ub)!important;font-weight:900!important;text-transform:uppercase!important}
+.i6 .nav ul,.i6 .nav .tools{gap:28px!important}
+.i6 .nav .logo{height:14px}.i6 .nav .logo__svg{height:14px;width:auto}
+.i6 .nav .alt{display:none!important}
+
+/* puntini fissi: indicano griglia, colonne e margini (riga centrale dello schermo) */
+.i6dots{position:fixed;inset:0;pointer-events:none;z-index:60;mix-blend-mode:difference}
+.i6dots i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;top:50%}
+.i6dots i:nth-child(1){left:6px}.i6dots i:nth-child(2){left:25%}.i6dots i:nth-child(3){left:50%}
+.i6dots i:nth-child(4){left:75%}.i6dots i:nth-child(5){right:6px}
+.i6dots i:nth-child(6){left:6px;top:30px}.i6dots i:nth-child(7){right:6px;top:auto;bottom:66px}
+.i6pg{position:absolute;left:24%;bottom:66px;font:500 8px/1 var(--font);color:#fff}
+
+/* elementi ricorrenti */
+.i6run{position:absolute;top:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:.85;z-index:3}
+.i6run b{font:900 11px/1 var(--ub);text-transform:uppercase}
+.i6run span{font:500 9px/9px var(--font)}
+.i6ub{font:900 11px/10px var(--ub);text-transform:uppercase}
+.i6lab{font:500 8px/8px var(--font);display:block}
+.i6vert{position:absolute;writing-mode:vertical-rl;font:500 8px/1 var(--font)}
+.i6st{display:block;margin-left:calc(var(--k) * 2.2em)}
+.i6ol{filter:drop-shadow(3px 3px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px -1px 0 #fff)}
+.i6band{display:grid;grid-template-columns:24% 26% 25% 1fr;align-items:center;background:#fff;color:#000;height:14px;padding:0 6px;font:500 7px/7px var(--font);position:relative;z-index:4}
+.i6band b{font:900 10px/1 var(--ub);text-transform:uppercase}
+.i6band--s{margin:0 calc(-1 * var(--g)) 24px}
+.i6band--fix{position:fixed;left:0;right:0;top:50%;z-index:20}
+
+/* bottoni: niente riquadro, testo con underscore */
+.i6 .more{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;font:500 12px/1 var(--font)!important;text-transform:none!important;color:inherit!important}
+.i6 .more::after{content:"_"}
+.i6 .more:hover{opacity:.4}
+
+/* HOME: copertina, foto che scorrono sotto il logo */
+.i6cov{position:relative;height:100vh;min-height:620px;background:#fff;overflow:hidden}
+.i6cov__roll{position:absolute;left:0;right:0;top:9vh;height:72vh;overflow:hidden;mix-blend-mode:multiply;opacity:.9}
+.i6cov__track{display:flex;height:100%;width:max-content;animation:i6roll 90s linear infinite}
+.i6cov__track img{height:100%;width:auto;display:block;filter:saturate(.75) contrast(1.05)}
+.i6cov__track img:nth-child(3n){height:62%;margin-top:9vh}.i6cov__track img:nth-child(4n+1){height:80%;margin-top:4vh}
+@keyframes i6roll{to{transform:translateX(-50%)}}
+.i6cov .i6band{position:absolute;left:0;right:0;top:calc(50% - 7px)}
+.i6cov__mid{position:absolute;left:44%;top:calc(50% + 14px);z-index:5}
+.i6cov__logo{margin:0}.i6cov__logo .l20s svg,.i6cov__logo svg{height:clamp(90px,14vw,210px);width:auto;display:block}
+.i6cov__sub{position:absolute;left:calc(100% + 24px);top:4px;white-space:nowrap;text-align:center}
+.i6cov__code{position:absolute;left:calc(100% + 24px);top:44px;font:500 9px/9px var(--font);white-space:nowrap}
+
+/* HOME: indice a gradino, nomi in Acumin, titoli in corsivo */
+.i6idx{background:var(--grey);color:#fff;padding:60px 6vw 120px 10vw;position:relative;display:flex;flex-direction:column}
+.i6idx .i6lab{position:absolute;left:12px;top:64px;color:#fff}
+.i6idx__r{display:block;margin-left:calc(var(--k) * 4.2vw);font:500 clamp(20px,2.2vw,32px)/.9 var(--font);color:#fff;padding:5px 0}
+.i6idx__r small{display:block;font:500 8px/8px var(--font);opacity:.7}
+.i6idx__r i{font:italic 400 1.02em/.9 var(--it)}
+.i6idx__r:hover{color:#000}
+
+/* PRODOTTO: sfondo vivo, gallery a sinistra, riquadro bianco tipo scheda d'archivio */
+.i6pd{position:relative;min-height:100vh;overflow:hidden;background:#000}
+.i6pd__bg{position:absolute;inset:0;display:grid;grid-template-columns:1.1fr 1.4fr .9fr;grid-template-rows:1fr 1fr}
+.i6pd__bg img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.35) contrast(1.1)}
+.i6pd__gal{position:absolute;left:24px;top:90px;width:180px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;z-index:3}
+.i6pd__gal img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.i6pd__gal img:nth-child(4n+2){grid-column:span 2;aspect-ratio:2/1}
+.i6pd__box{position:absolute;right:0;top:12vh;width:min(780px,58vw);min-height:62vh;background:#fff;color:#000;padding:10px 14px 26px;z-index:5}
+.i6tab{border-collapse:collapse;width:100%;font:400 13px/1.05 Arial,"Helvetica Neue",sans-serif}
+.i6tab th{font-weight:700;text-align:left;padding:0 8px 8px 0;vertical-align:bottom}
+.i6tab td{vertical-align:top;padding:0 8px 0 0}
+.i6tab td img{width:70px;display:block}
+.i6pd__txt{margin:34px 0 0 22%;max-width:440px;font:500 13px/1.12 var(--font)}
+.i6pd__txt p{margin:0 0 .9em;text-indent:2.2em}
+.i6pd__feat{margin:24px 0 0 30%;font:500 12px/12px var(--font)}
+.i6pd__feat i{font:italic 400 13px/12px var(--it)}
+.i6pd__add{margin:28px 0 0 22%;font:900 12px/1 var(--ub);text-transform:uppercase;background:none;border:0;padding:0;cursor:pointer}
+.i6pd__add:hover{opacity:.4}
+
+/* EVENTI: riquadri bianchi sopra le foto */
+.i6 .estrip__in{background:#fff!important;color:#000!important;padding:8px 12px 10px!important;max-width:420px}
+.i6 .estrip__in h2{font:900 14px/1 var(--ub)!important;text-transform:uppercase}
+.i6 .estrip__in .more{font-size:11px!important}
+.i6 .estrip__media img{filter:grayscale(.2) contrast(1.1)}
+.i6 .evd__txt p{text-indent:2.2em;margin:0;font:500 15px/1.15 var(--font)}
+
+/* ABOUT: pagina grigia, testo bianco, statement e poi tutto dialogato */
+.i6 .abtype,.i6 .abtype__in{background:var(--grey)!important;color:#fff!important}
+.i6 .abtype .ab2__l,.i6 .abtype .xb,.i6 .abtype .xb *{color:#fff!important;font-family:var(--font)!important;font-weight:500}
+.i6 .abtype .ab2--intro .ab2__l{font-size:15px;line-height:15px}
+.i6 .abtype .xl--k,.i6 .abtype .xn--k,.i6 .ab2__h{color:#fff!important;opacity:.55}
+.i6 .abtype .ab2--colo .ab2__l span,.i6 .abtype .ab2--meta .ab2__l span{font:italic 400 1.05em/1 var(--it)!important;opacity:.85}
+
+/* titoli di pagina: UltraBlack piccolo in alto, come le testatine */
+.i6 .pagehead h1{font:900 clamp(40px,7vw,110px)/.85 var(--ub);text-transform:uppercase}
+.i6 .sec{font:900 11px/1 var(--ub)!important;text-transform:uppercase}
+/* copertina: piu' bianco, foto piu' piccole e sparse come ritagli */
+.i6cov__roll{top:6vh;height:80vh;opacity:1}
+.i6cov__track{align-items:flex-start}
+.i6cov__track img{height:34vh;margin:0 9vw 0 0;filter:grayscale(.2) contrast(1.08)}
+.i6cov__track img:nth-child(3n){height:22vh;margin-top:46vh}
+.i6cov__track img:nth-child(3n+1){height:40vh;margin-top:6vh}
+.i6cov__track img:nth-child(5n){height:16vh;margin-top:60vh;margin-right:4vw}
+.i6cov__logo .l20s svg,.i6cov__logo svg{height:clamp(70px,9vw,140px)}
+.i6cov__mid{left:48%}
+
+/* ===== giro 2: solo Acumin per il grande, corsivo serif come accento, testi piccoli piu' grandi, griglia vera ===== */
+:root{--col:calc((100% - 2 * var(--g) - 3 * 24px) / 4)}
+/* il 'ciccione' (Acumin UltraBlack) solo nelle cose piccole; i titoli grandi restano Acumin normale */
+.i6run b,.i6ub,.i6band b,.i6pd__add,.i6 .estrip__in h2,.i6 .sec{font-family:var(--ub)!important;font-weight:900!important}
+.i6 .pagehead h1{font:500 clamp(56px,8.4vw,150px)/.86 var(--font);text-transform:none;letter-spacing:-.04em}
+.i6 .pagehead__meta,.i6 .pagehead .cap{font:italic 400 24px/1 var(--it)!important;text-transform:none!important;letter-spacing:0!important}
+.i6fg{display:inline-block;vertical-align:top;font-size:.32em;line-height:.9;margin-left:.3em}
+.i6 .sec{font-size:16px!important;line-height:1!important}
+/* testi piccoli piu' grandi */
+.i6 .nav .nav__a,.i6 .nav .lab{font-size:13px!important;line-height:13px!important}
+.i6 .nav{height:26px!important}
+.i6run{top:40px}.i6run b{font-size:15px;line-height:14px}.i6run span{font-size:12px;line-height:12px}
+.i6band{height:20px;font-size:12px;line-height:12px}.i6band b{font-size:15px;line-height:1}
+.i6lab{font-size:12px;line-height:12px}.i6vert{font-size:12px}.i6pg{font-size:12px}
+.i6cov__sub{font-size:16px;line-height:15px}.i6cov__code{font-size:14px;line-height:14px;top:52px}
+.i6idx__r small{font-size:12px;line-height:12px}
+.i6tab{font-size:16px}.i6pd__txt{font-size:17px;line-height:1.15;max-width:560px}
+.i6pd__feat{font-size:16px;line-height:16px}.i6pd__feat i{font-size:18px;line-height:16px}.i6pd__add{font-size:17px}
+.i6 .estrip__in h2{font-size:22px!important;line-height:1!important}.i6 .estrip__in .more{font-size:14px!important}
+/* puntini sulla griglia vera: margini e centro dei canali delle 4 colonne (come lo store) */
+.i6dots i:nth-child(1){left:calc(var(--g) - 2px)}
+.i6dots i:nth-child(2){left:calc(var(--g) + var(--col) + 12px - 2px)}
+.i6dots i:nth-child(3){left:calc(var(--g) + 2 * var(--col) + 36px - 2px)}
+.i6dots i:nth-child(4){left:calc(var(--g) + 3 * var(--col) + 60px - 2px)}
+.i6dots i:nth-child(5){right:calc(var(--g) - 2px)}
+.i6dots i:nth-child(6){left:calc(var(--g) - 2px);top:40px}
+.i6dots i:nth-child(7){right:calc(var(--g) - 2px)}
+.i6pg{left:calc(var(--g) + var(--col) + 24px)}
+/* prodotto: tutto sulla griglia; la barra corre a meta' schermo e si ferma a fine prodotto */
+.i6pd{overflow:clip;min-height:130vh}
+.i6band--fix{position:sticky;top:calc(50% - 10px);margin-top:calc(50vh - 10px);left:auto;right:auto}
+.i6pd__gal{left:var(--g);width:calc((100vw - 2 * var(--g) - 72px) / 4 * .8)}
+.i6pd__box{left:calc(var(--g) + (100vw - 2 * var(--g) - 72px) / 4 + 24px);right:var(--g);width:auto}
+.i6pd__txt,.i6pd__add{margin-left:calc((100vw - 2 * var(--g) - 72px) / 4 + 24px - 14px)}
+.i6pd__feat{margin-left:calc((100vw - 2 * var(--g) - 72px) / 4 + 24px - 14px)}
+/* newsletter come gli eventi: foto e riquadro bianco sopra */
+.i6 .ft__head{background:#fff;color:#000;font:500 clamp(30px,3.2vw,48px)/.92 var(--font)!important;letter-spacing:-.02em;padding:12px 16px 16px;margin:0!important;white-space:normal!important;max-width:520px}
+.i6 .ft__news .ft__form--big{background:#fff;color:#000;padding:0 16px 16px;max-width:520px;border:0}
+.i6 .ft__news .ft__form--big input{color:#000;border-bottom:2px solid #000!important}
+.i6 .ft__news .ft__form--big input::placeholder{color:#777}
+.i6 .ft__news .ft__form--big button{color:#000;background:none;border:0;font:700 15px/1 var(--font)}
+.i6 .ft__news .ft__form--big button::after{content:"_"}
+.i6pg{left:calc(var(--x1,25%) + 12px)!important}
+.i6pd{display:flow-root;min-height:112vh}
+
+/* footer: grigio chiaro come le pagine grigie del numero, niente 20S gigante */
+.i6 .ft{background:#e4e4e4!important;color:#000!important}
+.i6 .ft a,.i6 .ft .ft__k,.i6 .ft .ft__note{color:#000!important}
+.i6 .ft__logo{display:none!important}
+.i6 .ft__row{border-color:#000!important;border-width:0 0 2px!important}
+.i6 .ft__news{border-top:0!important}
+.i6 .ft__k{font:900 12px/12px var(--ub)!important;text-transform:uppercase}
+.i6 .ft__row a{font:500 20px/20px var(--font)}
+.i6 .ft__note{font:italic 400 17px/17px var(--it)!important;opacity:1!important}
+.i6 .ft__search input{background:#fff!important;color:#000!important;border:0!important}
+.i6 .ft__search button{background:#000!important;color:#fff!important;border:0!important}
+.i6 .ft__bot{display:flex!important;flex-direction:column;padding:28px 0 90px!important;font:500 16px/16px var(--font)}
+.i6 .ft__bot span:nth-child(2){margin-left:4em}.i6 .ft__bot span:nth-child(3){margin-left:8em}
+.i6 .ft__bot,.i6 .ft__bot span{text-transform:none!important;letter-spacing:0!important}
+
+/* ===== giro 3 ===== */
+/* RADIO: pagina grigia, spartiti in fusione (bianchi con contorno), riquadri bianchi */
+.i6 .radio{background:var(--grey)!important;color:#000!important;position:relative;overflow:clip}
+.i6score{position:absolute;inset:0;pointer-events:none;z-index:0}
+.i6score img{position:absolute;mix-blend-mode:multiply;filter:grayscale(1) contrast(3.2) brightness(1.12);width:46vw}
+.i6score img:nth-child(1){left:22%;top:40px}
+.i6score img:nth-child(2){right:-4vw;top:560px;width:40vw}
+.i6score img:nth-child(3){left:-6vw;top:1150px;width:52vw}
+.i6 .radio>*:not(.i6score){position:relative;z-index:1}
+.i6 .radio .pagehead,.i6 .radio .pagehead *{color:#000!important}
+.i6 .rlay,.i6 .rlist,.i6 .rdetail{background:transparent!important;border-color:#000!important}
+.i6 .rcard{background:#fff!important;color:#000!important;border:0!important;margin:0 0 2px}
+.i6 .rcard *{color:#000!important}
+.i6 .rcard.on{outline:2px solid #000;outline-offset:-2px}
+.i6 .rcard__t{font:900 15px/1 var(--ub)!important;text-transform:uppercase}
+.i6 .rcard__m{font:500 13px/13px var(--font)!important}
+.i6 .rdetail,.i6 .rdetail *{color:#000!important}
+.i6 .rdetail h1{font:500 clamp(48px,6vw,96px)/.86 var(--font)!important;letter-spacing:-.04em}
+.i6 .rdetail>.cap{font:900 12px/1 var(--ub)!important;text-transform:uppercase}
+.i6 .rdetail>p{font:italic 400 28px/1 var(--it)!important}
+.i6 .tlist .tr{border-top:2px solid #000!important;color:#000!important;font-size:17px}
+.i6 .tlist .tr__n{font:900 12px/1 var(--ub)!important}
+.i6 .tlist i,.i6 .tlist em,.i6 .tlist .wk{font-family:var(--it)!important;font-style:italic}
+.i6 .rlinks a,.i6 .rlinks span{color:#000!important}
+
+/* ABOUT: leggibile, testo nero sul grigio; etichette bianche */
+.i6 .abtype .ab2__l,.i6 .abtype .xb,.i6 .abtype .xb *{color:#000!important}
+.i6 .abtype .xl--k,.i6 .abtype .xn--k,.i6 .ab2__h,.i6 .abtype .ab2--thx b{color:#fff!important;opacity:1!important}
+.i6 .abtype .hand{color:#000!important}
+
+/* NEWSLETTER piu' piccola */
+.i6 .ft__head{font-size:24px!important;line-height:24px!important;padding:10px 14px 12px!important;max-width:380px}
+.i6 .ft__news .ft__form--big{max-width:380px;padding:0 14px 14px}
+.i6 .ft__news{padding:80px var(--g) 70px!important}
+
+/* STOCKIST: mare grigio, nomi in corsivo */
+.i6 .stock{border-top:0!important;background:#fff}
+.i6 .shops{border-left:2px solid #000!important;background:#fff}
+.i6 .shops h4{font:900 13px/1 var(--ub)!important;text-transform:uppercase;letter-spacing:0!important;padding:22px 0 8px!important}
+.i6 .shops button{font:italic 400 22px/1 var(--it)!important;border-top:0!important;padding:5px 0!important}
+.i6 .shops button small{font:500 13px/13px var(--font)!important;color:#000!important;font-style:normal}
+.i6 .shops button:hover,.i6 .shops button.on{font-style:italic;opacity:.5}
+
+/* SEARCH e CART: grigio, Acumin grande, corsivo e ciccione come accenti */
+.i6 .search{background:var(--grey)!important;color:#000}
+.i6 .search input{background:#fff;border:0!important;padding:10px 14px!important;font:500 clamp(36px,5vw,72px)/1 var(--font)!important}
+.i6 .search input::placeholder{font-family:var(--it);font-style:italic;color:#999}
+.i6 .search .x,.i6 .drawer .cap{font:900 12px/1 var(--ub)!important;text-transform:uppercase}
+.i6 #qRes,.i6 #qRes a{color:#000}
+.i6 .drawer{background:var(--grey)!important;color:#000}
+.i6 .drawer__h{background:#fff;border:0!important}
+.i6 .drawer__b,.i6 .drawer__f{font:500 16px/1.1 var(--font)}
+.i6 .drawer__f button,.i6 .drawer__f .more{font:900 14px/1 var(--ub)!important;text-transform:uppercase}
+.i6score{z-index:auto;mix-blend-mode:multiply}
+.i6score img{mix-blend-mode:normal;filter:grayscale(1) contrast(2.2) brightness(1.1)}
+.i6score{mix-blend-mode:normal}
+.i6score img{filter:none;opacity:.9}
+.i6score img{opacity:1}
+.i6score img:nth-child(1){left:30%;top:10px;width:40vw}
+.i6score img:nth-child(2){left:auto;right:2vw;top:640px;width:34vw}
+.i6score img:nth-child(3){left:auto;right:4vw;top:1300px;width:34vw}
+.i6score{display:none}  /* spartiti: in attesa degli originali dal Drive (i ritagli dal PDF sono troppo sfocati) */
+/* mappa: riquadro bianco con nome e indirizzo sul punto scelto (e al passaggio) */
+.pin{position:relative}
+.pin__t{display:none;position:absolute;left:22px;top:-4px;background:#fff;color:#000;padding:7px 10px 9px;white-space:nowrap;text-align:left;font:500 13px/14px var(--font);font-style:normal;pointer-events:none}
+.pin__t b{display:block;font:900 13px/13px var(--ub);text-transform:uppercase;margin-bottom:4px}
+.pin:hover .pin__t,.pin.on .pin__t{display:block}
+.maplibregl-marker:has(.pin.on),.maplibregl-marker:has(.pin:hover){z-index:5}
+/* riquadri sempre visibili; quello scelto o sotto il mouse sta sopra gli altri */
+.pin__t{display:block;font-size:11px;line-height:12px;padding:5px 7px 6px}
+.pin__t b{font-size:11px;line-height:11px;margin-bottom:2px}
+.pin.on .pin__t{outline:2px solid #000}
+
+/* ===== giro 4 ===== */
+/* STORE: titolo con sottotitolo a gradino in corsivo; categorie come fascia-menu */
+.i6 .pagehead{padding-bottom:40px}
+.i6ph{display:flex;align-items:flex-end;gap:3vw}
+.i6ph__s{margin:0 0 .5em;font:italic 400 clamp(22px,2vw,30px)/.95 var(--it)}
+.i6 .tabs{background:var(--grey)!important;border:0!important;margin:0 0 2px!important;padding:0 var(--g)!important;height:30px;display:flex;align-items:center;gap:34px!important}
+.i6 .tabs button{font:500 14px/1 var(--font)!important;text-transform:none!important;letter-spacing:0!important;color:#000!important;opacity:1!important;padding:0!important;border:0!important}
+.i6 .tabs button.on{font:900 13px/1 var(--ub)!important;text-transform:uppercase!important}
+.i6 .tabs button::after{content:none!important}
+.i6 .tabs button:hover{opacity:.5!important}
+
+/* RICERCA: righe-scheda bianche sul grigio, due immagini piccole ai lati */
+.i6sr__hint{font:500 18px/1 var(--font);margin-top:10px}.i6sr__hint i{font-family:var(--it)}
+.i6srs{display:flex;flex-direction:column;gap:2px;margin-top:-20px}
+.i6sr{display:grid;grid-template-columns:90px 1fr 90px;gap:18px;align-items:start;background:#fff;color:#000;padding:10px 12px}
+.i6sr img,.i6sr>span{width:90px;height:90px;object-fit:cover;display:block;background:var(--grey)}
+.i6sr .i6tab{font-size:15px}.i6sr .i6tab th{padding-bottom:6px}
+.i6sr .i6tab td:nth-child(1){width:70px}.i6sr .i6tab td:nth-child(2){width:42%}
+.i6sr:hover{outline:2px solid #000;outline-offset:-2px}
+
+/* RADIO: scaletta a gradino come "Frames of reference": artista in Acumin, opera in corsivo, bianco sul grigio */
+.i6 .ttable{background:transparent!important}
+.i6 .tlist .tr{border:0!important;display:block!important;padding:3px 0!important;color:#fff!important;font:500 clamp(18px,1.6vw,24px)/.95 var(--font)!important}
+.i6 .tlist .tr b{font-weight:500}
+.i6 .tlist .tr i,.i6 .tlist .tr em,.i6 .tlist .tr .wk{font:italic 400 1.04em/.95 var(--it)!important;color:#fff!important}
+.i6 .tlist .tr sup{font:500 11px/1 var(--font);color:#fff;opacity:.7}
+.i6 .tlist .tr__n{display:inline-block;width:auto;margin-right:8px;font:900 11px/1 var(--ub)!important;color:#000!important}
+.i6 .tlist .tr:nth-child(8n+2){margin-left:2em}.i6 .tlist .tr:nth-child(8n+3){margin-left:4em}.i6 .tlist .tr:nth-child(8n+4){margin-left:6em}
+.i6 .tlist .tr:nth-child(8n+5){margin-left:8em}.i6 .tlist .tr:nth-child(8n+6){margin-left:10em}.i6 .tlist .tr:nth-child(8n+7){margin-left:12em}.i6 .tlist .tr:nth-child(8n){margin-left:14em}
+.i6 .pols img,.i6 .rcard img{filter:grayscale(1) contrast(1.1)}
+.i6 .rcard__m{opacity:1}
+/* logo Famous Grapes: come sul loro sito, Archivo semibold maiuscolo, su due righe */
+.i6 .fg{font-family:"Archivo",var(--font)!important;font-weight:600!important;text-transform:uppercase!important;letter-spacing:.013em!important;line-height:.875!important;font-style:normal!important}
+.i6 .fg--in{line-height:1!important;font-size:.92em}
+.i6 .i6pd__box .fg--in,.i6 .i6run .fg--in{font-size:1em}
+.i6 .nav .alt{display:block!important;font-size:10px!important;line-height:9px!important}
+
+/* RADIO righe-scheda */
+.i6radio .i6band{margin:0 0 2px}
+.i6rlay{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2px;padding:0 var(--g) 80px}
+.i6rlist{display:flex;flex-direction:column;gap:2px}
+.i6rr{grid-template-columns:70px 1fr 70px}
+.i6rr img{width:70px;height:70px;filter:grayscale(1) contrast(1.1)}
+.i6rr .i6tab td:nth-child(1){width:40px}.i6rr .i6tab td:nth-child(2){width:34%}
+.i6rr.on{outline:2px solid #000;outline-offset:-2px}
+.i6rdet{position:sticky;top:60px;align-self:start;padding:10px 0 0 3vw;color:#000}
+.i6rdet h1{font:500 clamp(44px,5vw,84px)/.86 var(--font)!important;letter-spacing:-.04em;margin:6px 0 8px;color:#000!important}
+.i6rdet__f{font:italic 400 24px/1 var(--it);margin:0 0 22px;margin-left:2.2em;color:#000!important}
+.i6rdet__img{margin:0 0 0 30%;width:44%}.i6rdet__img img{width:100%;display:block;filter:grayscale(1) contrast(1.1)}
+.i6rdet__links{display:flex;gap:28px;margin:14px 0 34px 30%;font:900 13px/1 var(--ub);text-transform:uppercase}
+.i6rdet__links a{color:#000!important}
+.i6rdet .i6lab{color:#000}
+.i6rdet .ttable{margin-top:8px;max-height:none}
+.i6radio,.i6radio *{text-transform:none!important}
+.i6radio .i6band b,.i6rdet__links,.i6radio .tr__n{text-transform:uppercase!important}
+.i6radio .tlist,.i6radio .tlist *{border:0!important;box-shadow:none!important}
+.i6radio .tlist .tr::before,.i6radio .tlist .tr::after{content:none!important}
+.i6radio .tlist .tr{color:#fff!important}
+.i6radio .tlist .tr>*{display:inline!important}
+body.i6 .i6radio .ttable .tlist li.tr,body.i6 .i6radio .ttable li{border:0!important;background-image:none!important}
+
+/* ===== ABOUT imprint ===== */
+.i6imp{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--grey);color:#000;padding:calc(var(--nav) + 70px) 0 120px;min-height:100vh}
+.i6imp__p{position:relative;padding:0 var(--g)}
+.i6imp b,.i6imp .i6w,.i6imp p{font:600 clamp(20px,1.9vw,30px)/.98 var(--font);letter-spacing:-.025em;display:block}
+.i6imp .i6lab{font:600 12px/12px var(--font);margin:0 0 4px;letter-spacing:0}
+.i6w{margin-left:var(--x)}
+.i6imp__b{margin:0 0 28px calc(var(--k) * 5em)}
+.i6imp__st{max-width:640px;margin:0 0 50px}.i6imp__st p{margin:0 0 .6em}
+.i6imp__it,.i6imp i{font-family:var(--it)!important;font-style:italic!important;font-weight:400!important;letter-spacing:0!important}
+.i6imp__m{margin:0 0 60px 18%}
+.i6imp__colo{margin:0 0 80px 30%}
+.i6imp__head{display:flex;gap:4vw;margin:0 0 70px}
+.i6imp__c{margin:0 0 10px}
+.i6imp__pub{margin:40px 0 0 12%}
+.i6imp__fine{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:end;margin-top:60px}
+.i6imp__fine p{font:600 12px/12px var(--font)!important;max-width:380px;letter-spacing:0!important}
+.i6imp .i6run{top:calc(var(--nav) + 14px)}
+.i6band--mid{position:absolute;left:0;right:0;top:calc(50vh - 10px)}
+.i6ean{width:150px;display:block}.i6ean rect{fill:#000}.i6ean text{font:500 7px/1 var(--font);fill:#000}
+.i6cov__ean{position:absolute;right:calc(var(--g) + 2vw);top:calc(50% + 18px);z-index:5;background:#fff;padding:4px 6px}
+.i6cov__ean .i6ean{width:170px}
+@media (max-width:900px){.i6imp{grid-template-columns:1fr}}
+.i6imp b,.i6imp .i6w{white-space:nowrap}
+.i6imp__st{margin-top:46px}
+.i6imp__head{margin-top:46px}
+.i6imp__head>div:last-child{flex:none}
+.i6imp .i6run{top:-46px}
+.i6imp__head{gap:2.4vw;flex-wrap:wrap}
+.i6cov__ean{top:auto;bottom:90px;right:var(--g)}
+.i6imp__head>div:first-child{flex:1 1 0;min-width:0}.i6imp__head>div:first-child b{white-space:normal}
+
+/* RADIO giro 2: foto slavata azzurrina dietro (come la p. 2 del numero), indice tipo sommario */
+.i6 .i6radio{background:transparent!important}
+.i6rbg{position:fixed;inset:0;z-index:0;background:#b7bad6;pointer-events:none}
+.i6rbg img{width:100%;height:100%;object-fit:cover;mix-blend-mode:luminosity;filter:grayscale(1) brightness(1.45) contrast(.7)}
+.i6radio .pagehead,.i6radio .i6rlay,.i6radio .i6band{position:relative;z-index:1}
+.i6radio .pagehead h1,.i6radio .i6ph__s{color:#fff!important}
+.i6radio .i6ph__s .fg{color:#fff!important}
+.i6rdet{color:#000}
+.i6rdet h1{display:flex;align-items:baseline;flex-wrap:wrap;font:600 clamp(44px,4.6vw,78px)/.88 var(--font)!important;letter-spacing:-.035em}
+.i6toc__n{font:600 .26em/1 var(--font);letter-spacing:0;margin-right:.1em;align-self:flex-end}
+.i6toc__d{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:.25em;vertical-align:middle;align-self:center}
+.i6rdet__img,.i6rdet__img img{display:none}
+.i6rdet__f{color:#000!important}
+.i6vtx{position:absolute;left:-8px;top:10px;writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px/1 var(--font);white-space:nowrap}
+.i6toc{list-style:none;margin:10px 0 0;padding:0}
+.i6toc li{display:block;margin:0 0 9px}
+.i6toc li .i6toc__n{font-size:11px;margin-right:2px}
+.i6toc li b{font:600 clamp(22px,2.1vw,32px)/.9 var(--font);letter-spacing:-.03em}
+.i6toc li small{display:block;font:600 13px/13px var(--font);margin-top:1px}
+.i6rr{background:rgba(255,255,255,.92)!important}
+.i6rr img{filter:grayscale(1) contrast(1.05)}
+.i6radio .i6band{background:#fff}
+.i6 .radio>.i6rbg{position:fixed!important;inset:0;z-index:0!important}
+.i6rbg img{filter:grayscale(1) brightness(1.7) contrast(.55)}
+/* radio: scaletta su riquadro bianco; copertine a colori e a filo del riquadro */
+.i6toc{background:#fff;padding:12px 14px 6px;margin-top:6px}
+.i6rdet .i6lab{background:#fff;display:inline-block;padding:4px 6px}
+.i6rdet h1,.i6rdet__f{background:#fff;display:inline-flex;padding:4px 8px 6px}
+.i6rdet__f{display:inline-block}
+.i6rdet__links{background:#fff;display:inline-flex;padding:6px 8px}
+.i6rr{padding:0!important;align-items:stretch;gap:16px;grid-template-columns:84px 1fr 84px}
+.i6rr img{width:84px;height:100%;min-height:84px;filter:none!important}
+.i6rr .i6tab{margin:10px 0}
+
+/* PLAYER come la fascia bianca del numero 6 */
+.i6 .rbar{height:34px;background:#fff;color:#000;border-top:1px solid #000;padding:0 var(--g)}
+.i6 .rbar .wave{grid-template-columns:auto 1fr auto;gap:18px}
+.i6 .rbar__ep{font:900 13px/1 var(--ub)!important;letter-spacing:0!important;text-transform:none!important;color:#000}
+.i6 .rbar__ep::after{content:"_"}
+.i6 .rbar .wave.playing .rbar__ep{color:#000;text-decoration:underline}
+.i6 .rbar .wave__bars{height:22px}
+.i6 .rbar .wave__bars svg{fill:rgba(0,0,0,.22)}
+.i6 .rbar .wave__on svg{fill:#000}
+.i6 .rbar .wave__line{background:#000;width:1px}
+.i6 .rbar__x{color:#000}.i6 .rbar__x svg{stroke:#000;fill:#000;width:12px;height:12px}
+/* footer sopra la foto fissa della radio */
+.i6 .ft{position:relative;z-index:2}
+.i6 .ft{padding-bottom:70px!important;margin-bottom:0!important}.i6 .rbar .wave__bars svg{fill:rgba(0,0,0,.35)}
+
+/* radio: due colonne che scorrono da sole, striscia bianca verticale in mezzo */
+.i6 .i6radio .i6rlay{position:sticky!important;top:var(--nav);height:calc(100vh - var(--nav) - 34px);grid-template-columns:minmax(0,1.25fr) 44px minmax(0,1fr);gap:0;padding:0 0 0 var(--g)}
+.i6rlist,.i6rlay>.i6rdet{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;height:100%}
+.i6rlist{padding:2px 8px 40px 0}
+.i6rlay>.i6rdet{position:relative;top:auto;padding:14px var(--g) 60px 2.4vw}
+.i6rlay>.i6vtx{position:relative;left:auto;top:auto;transform:none;writing-mode:initial;background:#fff;height:100%;display:flex;justify-content:center;border-left:1px solid #000;border-right:1px solid #000}
+.i6rlay>.i6vtx span{writing-mode:vertical-rl;transform:rotate(180deg);font:900 16px/1 var(--ub);white-space:nowrap;padding:16px 0}
+
+/* date lunghe e strette come nel numero 6 */
+.i6 .i6tab td:nth-child(4),.i6 .i6rr .i6tab td:nth-child(4),.i6 .estrip__in time,.i6 .i6band span:nth-child(3),.i6rdet__f{font-family:"Acumin XC",var(--font)!important}
+
+/* LABEL Famous Grapes */
+.i6fg{background:#d9d9d9;padding-bottom:80px}
+.i6fg .pagehead{display:flex;justify-content:space-between;align-items:flex-end;padding:calc(var(--nav) + 40px) var(--g) 30px}
+.i6fg .pagehead .fg{color:#000!important;font-size:clamp(80px,11vw,190px);line-height:.86}
+.i6fg .i6ph__s span{display:block;font:400 italic 26px/1.05 var(--it);color:#000}
+.i6fg .i6ph__s span:nth-child(2){margin-left:1.4em}.i6fg .i6ph__s span:nth-child(3){margin-left:2.8em}
+.i6fg .i6ph__s i{font-style:italic}
+.i6fg .i6band{background:#fff}
+.i6fg__list{padding:40px var(--g) 0;display:flex;flex-direction:column;gap:60px}
+.i6fgr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;align-items:start}
+.i6fgr--r{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.i6fgr--r .i6fgr__cov{order:2}
+.i6fgr__cov{display:block;background:#fff}.i6fgr__cov img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.i6fgr__box{background:#fff;padding:22px 26px 26px;margin-top:12%;color:#000}
+.i6fgr__h{display:flex;align-items:baseline;flex-wrap:wrap}
+.i6fgr__h h2{font:600 clamp(34px,3.4vw,58px)/.9 var(--font);letter-spacing:-.035em;margin:0}
+.i6fgr__h .i6toc__n{font:600 12px/1 var(--font);margin-right:6px}
+.i6fgr__a{font:400 italic 24px/1.1 var(--it);margin:8px 0 18px 2em}
+.i6fgr__box .i6tab{margin:0 0 16px}
+.i6fgr__d{font:400 16px/1.3 var(--font);max-width:560px;margin:0 0 18px}
+.i6fgr__btn{display:flex;gap:18px}
+.i6fgr__g{display:flex;gap:4px;margin-top:20px}.i6fgr__g img{width:70px;height:70px;object-fit:cover}
+@media (max-width:900px){.i6fgr,.i6fgr--r{grid-template-columns:1fr}.i6fgr--r .i6fgr__cov{order:0}.i6fgr__box{margin-top:0}}
+.i6fgr__cov img{object-fit:cover}
+.i6fgr__btn .i6pd__add{width:auto!important;white-space:nowrap;display:inline-block}
